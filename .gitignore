@@ -1,0 +1,14 @@
+node_modules/
+.pnp
+.pnp.js
+dist/
+dist-ssr/
+*.local
+src-tauri/target/
+src-tauri/WixTools/
+*.pdb
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

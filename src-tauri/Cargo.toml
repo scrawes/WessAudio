@@ -1,0 +1,32 @@
+[package]
+name = "wessaudio-dsp"
+version = "0.6.3"
+description = "WessAudio DSP — Real-Time Universal Microphone & Voice Engine"
+authors = ["Bora Kocael <scrawes>"]
+edition = "2021"
+default-run = "wessaudio-dsp"
+
+[lib]
+name = "wessaudio_dsp_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+cpal = "0.15"
+dirs = "5"
+sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

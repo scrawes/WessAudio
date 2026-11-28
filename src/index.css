@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+}
+
+input[type="range"].wess-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #242830;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].wess-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f97316;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"].wess-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #fb923c;
+}
+
+input[type="range"].wess-slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
