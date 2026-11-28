@@ -17,6 +17,7 @@ const base = (over: Partial<DspConfig> & { bands: EqBand[] }): DspConfig => {
     inputGainDb: 3,
     outputGainDb: 1,
     hpf: { enabled: true, cutoffHz: 85 },
+    noise: { enabled: true, strength: 0.85 },
     gate: { enabled: true, thresholdDb: -46, attackMs: 4, releaseMs: 150 },
     eq: { enabled: true, bands },
     deEsser: { enabled: true, freqHz: 6000, thresholdDb: -32, maxReductionDb: 6 },
@@ -53,6 +54,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
       inputGainDb: 4,
       outputGainDb: 1.5,
       hpf: { enabled: true, cutoffHz: 110 },
+      noise: { enabled: true, strength: 0.95 },
       gate: { enabled: true, thresholdDb: -40, attackMs: 2, releaseMs: 120 },
       compressor: { enabled: true, thresholdDb: -22, ratio: 4, attackMs: 6, releaseMs: 80, makeupDb: 5 },
       limiter: { enabled: true, ceilingDb: -0.8 },
@@ -107,6 +109,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     config: base({
       inputGainDb: 5,
       hpf: { enabled: true, cutoffHz: 130 },
+      noise: { enabled: true, strength: 1 },
       gate: { enabled: true, thresholdDb: -36, attackMs: 2, releaseMs: 100 },
       compressor: { enabled: true, thresholdDb: -22, ratio: 4, attackMs: 8, releaseMs: 80, makeupDb: 4 },
       bands: [
@@ -149,6 +152,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
       inputGainDb: 0,
       outputGainDb: 0,
       hpf: { enabled: false, cutoffHz: 80 },
+      noise: { enabled: false, strength: 0.85 },
       gate: { enabled: false, thresholdDb: -48, attackMs: 5, releaseMs: 120 },
       deEsser: { enabled: false, freqHz: 6000, thresholdDb: -32, maxReductionDb: 6 },
       compressor: { enabled: false, thresholdDb: -18, ratio: 3, attackMs: 10, releaseMs: 100, makeupDb: 0 },

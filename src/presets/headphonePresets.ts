@@ -14,6 +14,7 @@ const hp = (
   inputGainDb: 0,
   outputGainDb: out, // "Ses seviyesi / ön kazanç": EQ yükseltince clipping olmasın diye negatif
   hpf: { enabled: false, cutoffHz: 20 },
+  noise: { enabled: false, strength: 0.85 },
   gate: { enabled: false, thresholdDb: -60, attackMs: 5, releaseMs: 100 },
   eq: {
     enabled: true,

@@ -12,3 +12,7 @@ src-tauri/WixTools/
 .idea
 .DS_Store
 Thumbs.db
+
+WessAudio-DSP.exe
+WessAudio.ico
+kurulum-log.txt

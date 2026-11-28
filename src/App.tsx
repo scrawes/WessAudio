@@ -309,7 +309,7 @@ export default function App() {
 
   const handleSelectPreset = (preset: DspPreset) => {
     setActivePresetId(preset.id);
-    setConfig((prev) => ({ ...JSON.parse(JSON.stringify(preset.config)), mute: prev.mute }));
+    setConfig((prev) => ({ ...DEFAULT_PRESETS[0].config, ...JSON.parse(JSON.stringify(preset.config)), mute: prev.mute }));
   };
 
   const persistCustom = async (list: DspPreset[]) => {
@@ -423,7 +423,8 @@ export default function App() {
         onClose={() => setDialog(null)}
       />
 
-      <main className="flex min-h-0 flex-1 flex-col gap-3 p-3">
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
+<div key={view} className="view-enter flex min-h-0 flex-1 flex-col gap-3">
         {view === "hp" && (
           <HeadphonePanel hp={hp} devices={devices} onRefresh={refreshDevices} onSave={() => setDialog("hp")} />
         )}
@@ -507,6 +508,13 @@ export default function App() {
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           {tab === "clean" && (
             <div className="grid grid-cols-3 gap-3">
+              <DspModuleCard title="AI Gürültü Engelleme" subtitle="Klavye, fan, klima, arka plan sesi" badge="RNNoise"
+                enabled={config.noise.enabled && !off} onToggle={() => set("noise", { enabled: !config.noise.enabled })}>
+                <Slider label="Güç" valueText={`%${Math.round(config.noise.strength * 100)}`} min={0} max={1} step={0.05} accent
+                  disabled={!config.noise.enabled || off} value={config.noise.strength} onChange={(v) => set("noise", { strength: v })} />
+                <p className="text-[11px] leading-relaxed text-zinc-500">Sinir ağı konuşmayı gürültüden ayırır. +10 ms gecikme. Çok gürültülü ortamda %100.</p>
+              </DspModuleCard>
+
               <DspModuleCard title="High-Pass" subtitle="Uğultu ve masa titreşimi" badge="12 dB/oct"
                 enabled={config.hpf.enabled && !off} onToggle={() => set("hpf", { enabled: !config.hpf.enabled })}>
                 <Slider label="Kesim" valueText={`${config.hpf.cutoffHz} Hz`} min={20} max={250} step={5} accent
@@ -618,6 +626,7 @@ export default function App() {
           )}
         </div>
         </>)}
+</div>
       </main>
     </div>
   );

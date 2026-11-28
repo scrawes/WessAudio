@@ -33,7 +33,7 @@ export const HeadphonePanel: React.FC<Props> = ({ hp, devices, onRefresh, onSave
     hp.setConfig((p) => ({ ...p, eq: { ...p.eq, bands: p.eq.bands.map((b) => (b.id === id ? { ...b, gainDb } : b)) } }));
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-gutter:stable]">
       {hp.error && (
         <div className="flex items-start gap-2.5 rounded-lg border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />

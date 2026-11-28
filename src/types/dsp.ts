@@ -16,6 +16,10 @@ export interface DspConfig {
     enabled: boolean;
     cutoffHz: number;
   };
+  noise: {
+    enabled: boolean;
+    strength: number;
+  };
   gate: {
     enabled: boolean;
     thresholdDb: number;

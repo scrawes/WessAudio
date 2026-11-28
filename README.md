@@ -3,7 +3,7 @@
 # **Wess**Audio DSP
 
 Gerçek zamanlı, düşük gecikmeli mikrofon ses işleme motoru.
-Discord, OBS, Zoom ve oyunlar için tek tıkla stüdyo kalitesinde mikrofon.
+Discord, OBS, Zoom ve oyunlar için tek tıkla stüdyo kalitesinde mikrofon, yapay zeka gürültü engelleme ve kulaklık EQ'su (SoundHub).
 
 [![İndir](https://img.shields.io/badge/⬇_Windows_için_İndir-.exe-f97316?style=for-the-badge)](https://github.com/scrawes/wessaudio/releases/latest)
 
@@ -41,7 +41,8 @@ Kulaklık yerine hoparlöre çıkış verme, yoksa geri besleme (yankı) olur.
 
 ## Özellikler
 
-- **Ses zinciri:** High-Pass → Noise Gate → 5 bant EQ (shelf + peaking) → De-Esser → Kompresör (soft-knee) → Soft Limiter
+- **AI Gürültü Engelleme (RNNoise):** Sinir ağı konuşmayı gürültüden ayırır; klavye, fan, klima ve arka plan sesini keser. Güç ayarlı, ~10 ms gecikme, tamamen yerel (internet/bulut yok)
+- **Ses zinciri:** High-Pass → AI Gürültü Engelleme → Noise Gate → 5 bant EQ (shelf + peaking) → De-Esser → Kompresör (soft-knee) → Soft Limiter
 - **Overlay:** Köşede küçük, tıklanmayan durum göstergesi; 4 stil (Etiket, Nokta, Seviye, Detaylı) ve 4 köşe seçeneği
 - **Arka plan:** X'e basınca sistem tepsisine küçülür ve çalışmaya devam eder; tepsi simgesi → sağ tık → Çıkış
 - **Ortamı dinle (3/5 sn):** Sessiz ortamın seviyesini ölçüp Noise Gate eşiğini otomatik ayarlar
@@ -52,9 +53,11 @@ Kulaklık yerine hoparlöre çıkış verme, yoksa geri besleme (yankı) olur.
 - Kendi profilini kaydet
 - Rust ile yazılmış ses motoru, sistem tepsisinde çalışır, hafif (~10 MB)
 
-| Dinamik | Ekolayzer |
-|---|---|
-| ![Dinamik](docs/screenshots/03-dinamik.png) | ![EQ](docs/screenshots/04-ekolayzer.png) |
+| Temizlik (AI gürültü engelleme) | Dinamik | Ekolayzer |
+|---|---|---|
+| ![Temizlik](docs/screenshots/01-temizlik.png) | ![Dinamik](docs/screenshots/03-dinamik.png) | ![EQ](docs/screenshots/04-ekolayzer.png) |
+
+![Kulaklık / SoundHub](docs/screenshots/07-kulaklik.png)
 
 ## Kaynaktan derleme
 
@@ -72,8 +75,12 @@ cd src-tauri && cargo test
 ## Yeni sürüm yayınlama (geliştirici için)
 
 ```
-git tag v0.3.2
-git push origin v0.3.2
+git tag v0.7.0
+git push origin v0.7.0
 ```
 
 GitHub Actions Windows kurucusunu otomatik derler ve **Releases** sayfasına yükler.
+
+## Gizlilik
+
+Tüm ses işleme bilgisayarında, Rust ile yerel olarak yapılır. Ses hiçbir yere gönderilmez; uygulama internet bağlantısı kullanmaz.

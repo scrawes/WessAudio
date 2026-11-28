@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use crate::denoise::Denoiser;
 use crate::dsp::{DspConfig, DspProcessor, TelemetryData};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -132,7 +133,8 @@ where
                 let tel = match config.lock() {
                     Ok(cfg_guard) => {
                         processor.sync_filters(&cfg_guard);
-                        Some(processor.process_buffer(&mut mono, &cfg_guard))
+                        let extra = if cfg_guard.noise.enabled && !cfg_guard.master_bypass { Denoiser::LATENCY_MS } else { 0.0 };
+                        Some((processor.process_buffer(&mut mono, &cfg_guard), extra))
                     }
                     Err(_) => None,
                 };
@@ -146,12 +148,12 @@ where
                     Err(_) => 0,
                 };
 
-                if let Some(mut tel) = tel {
+                if let Some((mut tel, extra_ms)) = tel {
                     let buf_ms = mono.len() as f32 / rate * 1000.0;
                     tel.cpu_load_percent =
                         (started.elapsed().as_secs_f32() * 1000.0 / buf_ms.max(0.01) * 100.0)
                             .clamp(0.0, 100.0);
-                    tel.latency_ms = buf_ms + queued as f32 / rate * 1000.0;
+                    tel.latency_ms = buf_ms + queued as f32 / rate * 1000.0 + extra_ms;
                     if let Ok(mut g) = telemetry.lock() {
                         *g = tel;
                     }
@@ -407,7 +409,7 @@ where
                 }
                 for frame in data.chunks_mut(channels) {
                     let (l, r) = if primed && q.len() >= 2 {
-                        let next_l = q.get(0).copied().unwrap_or(prev_l);
+                        let next_l = q.front().copied().unwrap_or(prev_l);
                         let next_r = q.get(1).copied().unwrap_or(prev_r);
                         let l = prev_l + (next_l - prev_l) * frac;
                         let r = prev_r + (next_r - prev_r) * frac;

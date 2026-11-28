@@ -54,7 +54,7 @@ export const EqVisualizer: React.FC<EqVisualizerProps> = ({ bands, enabled }) =>
 
   return (
     <div className="relative w-full overflow-hidden rounded-lg border border-nardo-700/80 bg-nardo-950/90 p-2">
-      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto h-28 w-full">
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto h-20 w-full">
         <line
           x1={0}
           y1={midY}

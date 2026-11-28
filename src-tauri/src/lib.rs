@@ -1,3 +1,4 @@
+mod denoise;
 mod audio_io;
 mod dsp;
 

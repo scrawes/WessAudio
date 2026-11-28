@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use crate::denoise::Denoiser;
 use std::f32::consts::PI;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -76,6 +77,20 @@ impl Default for DeEsserConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct NoiseConfig {
+    pub enabled: bool,
+    /// 0..1 bastırma gücü
+    pub strength: f32,
+}
+
+impl Default for NoiseConfig {
+    fn default() -> Self {
+        Self { enabled: false, strength: 0.9 }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DspConfig {
     pub master_bypass: bool,
     #[serde(default)]
@@ -83,6 +98,8 @@ pub struct DspConfig {
     pub input_gain_db: f32,
     pub output_gain_db: f32,
     pub hpf: HpfConfig,
+    #[serde(default)]
+    pub noise: NoiseConfig,
     pub gate: GateConfig,
     pub eq: EqConfig,
     #[serde(default)]
@@ -102,6 +119,7 @@ impl Default for DspConfig {
                 enabled: true,
                 cutoff_hz: 85.0,
             },
+            noise: NoiseConfig { enabled: true, strength: 0.9 },
             gate: GateConfig {
                 enabled: true,
                 threshold_db: -46.0,
@@ -311,6 +329,10 @@ pub struct DspProcessor {
     comp_env: f32,
     de_band: BiquadFilter,
     de_env: f32,
+    denoiser: Option<Box<Denoiser>>,
+    noise_was_on: bool,
+    sync_key: u64,
+    scratch: Vec<f32>,
 }
 
 impl DspProcessor {
@@ -325,12 +347,41 @@ impl DspProcessor {
             comp_env: 0.0,
             de_band: BiquadFilter::default(),
             de_env: 0.0,
+            denoiser: None,
+            noise_was_on: false,
+            sync_key: 0,
+            scratch: Vec::new(),
         };
         proc.sync_filters(&DspConfig::default());
         proc
     }
 
+    fn fingerprint(cfg: &DspConfig) -> u64 {
+        let mut h: u64 = 0xcbf29ce484222325;
+        let mut mix = |v: f32| {
+            h ^= v.to_bits() as u64;
+            h = h.wrapping_mul(0x100000001b3);
+        };
+        mix(cfg.hpf.cutoff_hz);
+        mix(cfg.de_esser.freq_hz);
+        mix(cfg.eq.bands.len() as f32);
+        for b in &cfg.eq.bands {
+            mix(b.freq);
+            mix(b.gain_db);
+            mix(b.q);
+            mix(b.band_type.len() as f32);
+            mix(b.band_type.as_bytes().first().copied().unwrap_or(0) as f32);
+        }
+        h
+    }
+
     pub fn sync_filters(&mut self, cfg: &DspConfig) {
+        // Ayar değişmediyse katsayıları yeniden hesaplama (her ses bloğunda trigonometri yapılmasın)
+        let key = Self::fingerprint(cfg);
+        if key == self.sync_key {
+            return;
+        }
+        self.sync_key = key;
         self.hpf.set_highpass(self.sample_rate, cfg.hpf.cutoff_hz, 0.707);
         self.de_band.set_bandpass(self.sample_rate, cfg.de_esser.freq_hz, 1.5);
         if self.eq_bands.len() != cfg.eq.bands.len() {
@@ -361,18 +412,33 @@ impl DspProcessor {
         let comp_rel = (-1.0 / (cfg.compressor.release_ms.max(1.0) * 0.001 * self.sample_rate)).exp();
         let de_att = (-1.0 / (0.001 * self.sample_rate)).exp();
         let de_rel = (-1.0 / (0.040 * self.sample_rate)).exp();
+        let de_thr_lin = db_to_lin(cfg.de_esser.threshold_db);
         let makeup_lin = db_to_lin(cfg.compressor.makeup_db);
         let ceiling_lin = db_to_lin(cfg.limiter.ceiling_db);
 
-        let mut spectrum = vec![0.04_f32; 32];
+        // Yapay zeka gürültü bastırma: tüm bloğa tek seferde (RNNoise çerçeve tabanlı)
+        let noise_on = cfg.noise.enabled && !cfg.master_bypass;
+        if noise_on {
+            let rate = self.sample_rate;
+            let d = self.denoiser.get_or_insert_with(|| Box::new(Denoiser::new(rate)));
+            self.scratch.clear();
+            self.scratch.extend(buffer.iter().map(|x| *x * in_gain));
+            d.process(&mut self.scratch, cfg.noise.strength);
+        } else if self.noise_was_on {
+            self.denoiser = None; // kapanınca iç durumu sıfırla
+        }
+        self.noise_was_on = noise_on;
+
+        let mut bins = [0.0_f32; 32];
         let chunk_len = (buffer.len() / 32).max(1);
 
         for (i, sample) in buffer.iter_mut().enumerate() {
-            let mut s = *sample * in_gain;
-            let abs_in = s.abs();
+            let raw = *sample * in_gain;
+            let abs_in = raw.abs();
             if abs_in > in_peak {
                 in_peak = abs_in;
             }
+            let mut s = if noise_on { self.scratch[i] } else { raw };
 
             if !cfg.master_bypass {
                 if cfg.hpf.enabled {
@@ -408,8 +474,8 @@ impl DspProcessor {
                     let lvl = band.abs();
                     let c = if lvl > self.de_env { de_att } else { de_rel };
                     self.de_env = c * self.de_env + (1.0 - c) * lvl;
-                    let env_db = lin_to_db(self.de_env);
-                    if env_db > cfg.de_esser.threshold_db {
+                    if self.de_env > de_thr_lin {
+                        let env_db = lin_to_db(self.de_env);
                         let gr = ((env_db - cfg.de_esser.threshold_db) * 0.9)
                             .min(cfg.de_esser.max_reduction_db.max(0.0));
                         // Sadece cızırtı bandını kıs, geri kalan sese dokunma
@@ -468,11 +534,15 @@ impl DspProcessor {
             }
 
             let bin = (i / chunk_len).min(31);
-            let bar_val = ((lin_to_db(abs_out) + 60.0) / 60.0).clamp(0.04, 1.0);
-            if bar_val > spectrum[bin] {
-                spectrum[bin] = bar_val;
+            if abs_out > bins[bin] {
+                bins[bin] = abs_out;
             }
         }
+        // dB dönüşümü örnek başına değil, bölme başına bir kez
+        let spectrum: Vec<f32> = bins
+            .iter()
+            .map(|&v| ((lin_to_db(v) + 60.0) / 60.0).clamp(0.04, 1.0))
+            .collect();
 
         TelemetryData {
             input_peak_db: lin_to_db(in_peak).clamp(-60.0, 0.0),
@@ -518,6 +588,7 @@ mod tests {
     fn flat_eq_only(band_type: &str, freq: f32, gain: f32) -> DspConfig {
         let mut cfg = DspConfig::default();
         cfg.input_gain_db = 0.0;
+        cfg.noise.enabled = false;
         cfg.output_gain_db = 0.0;
         cfg.hpf.enabled = false;
         cfg.gate.enabled = false;
@@ -565,6 +636,7 @@ mod tests_extra {
         let sr = 48000.0;
         let mut cfg = DspConfig::default();
         cfg.input_gain_db = 0.0;
+        cfg.noise.enabled = false;
         cfg.output_gain_db = 0.0;
         cfg.hpf.enabled = false;
         cfg.gate.enabled = false;

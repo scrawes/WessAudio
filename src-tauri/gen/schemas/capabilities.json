@@ -1,1 +1,0 @@
-{"default":{"identifier":"default","description":"Default capabilities for WessAudio DSP","local":true,"windows":["main","overlay"],"permissions":["core:default"]}}

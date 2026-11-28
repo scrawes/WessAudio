@@ -87,6 +87,8 @@ $wrap = Join-Path $env:TEMP 'wess-build.cmd'
  '@echo off',
  "call `"$vcvars`" >nul",
  'if errorlevel 1 exit /b 1',
+ 'if exist "%CARGO_TARGET_DIR%\release\wessaudio-dsp.exe" del /q "%CARGO_TARGET_DIR%\release\wessaudio-dsp.exe"',
+ 'cargo clean --release -p wessaudio-dsp --manifest-path src-tauri\Cargo.toml >nul 2>&1',
  'npx tauri build --no-bundle'
 ) | Set-Content $wrap -Encoding ascii
 
@@ -103,7 +105,11 @@ $sh = New-Object -ComObject WScript.Shell
 $s = $sh.CreateShortcut($lnk)
 $s.TargetPath = $dest
 $s.WorkingDirectory = $PSScriptRoot
+$ico = Join-Path $PSScriptRoot 'WessAudio.ico'
+Copy-Item (Join-Path $PSScriptRoot 'src-tauri\icons\icon.ico') $ico -Force
+$s.IconLocation = "$ico,0"
 $s.Save()
+try { & ie4uinit.exe -show } catch {}
 
 Say ""; Say "TAMAM! Masaustunde 'WessAudio DSP' kisayolu olustu, uygulama aciliyor..." Green
 Start-Process $dest
