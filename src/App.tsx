@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Mic, Volume2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Slider } from "./components/Slider";
@@ -401,9 +401,10 @@ export default function App() {
   const off = config.masterBypass;
   const fmt = (v: number, d = 1) => (v >= 0 ? `+${v.toFixed(d)}` : v.toFixed(d));
 
-  const TabBtn = ({ id, children }: { id: "clean" | "dynamics" | "eq"; children: React.ReactNode }) => (
+  const tabBtn = (id: "clean" | "dynamics" | "eq", children: React.ReactNode) => (
     <button
-      onClick={() => setTab(id)}
+      key={id}
+      onClick={() => startTransition(() => setTab(id))}
       className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
         tab === id
           ? "bg-orange-500 text-white shadow shadow-orange-500/30"
@@ -412,6 +413,136 @@ export default function App() {
     >
       {children}
     </button>
+  );
+
+  const calRef = useRef(calibrateGate);
+  calRef.current = calibrateGate;
+  // Sekme içeriği yalnızca ayar/sekme değişince yeniden çizilir; saniyede 20 kez gelen seviye verisi buraya dokunmaz
+  const tabContent = useMemo(
+    () => (
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          {tab === "clean" && (
+            <div className="grid grid-cols-3 gap-3">
+              <DspModuleCard title="AI Gürültü Engelleme" subtitle="Klavye, fan, klima, arka plan sesi" badge="RNNoise"
+                enabled={config.noise.enabled && !off} onToggle={() => set("noise", { enabled: !config.noise.enabled })}>
+                <Slider label="Güç" valueText={`%${Math.round(config.noise.strength * 100)}`} min={0} max={1} step={0.05} accent
+                  disabled={!config.noise.enabled || off} value={config.noise.strength} onChange={(v) => set("noise", { strength: v })} />
+                <p className="text-[11px] leading-relaxed text-zinc-500">Sinir ağı konuşmayı gürültüden ayırır. +10 ms gecikme. Çok gürültülü ortamda %100.</p>
+              </DspModuleCard>
+
+              <DspModuleCard title="High-Pass" subtitle="Uğultu ve masa titreşimi" badge="12 dB/oct"
+                enabled={config.hpf.enabled && !off} onToggle={() => set("hpf", { enabled: !config.hpf.enabled })}>
+                <Slider label="Kesim" valueText={`${config.hpf.cutoffHz} Hz`} min={20} max={250} step={5} accent
+                  disabled={!config.hpf.enabled || off} value={config.hpf.cutoffHz} onChange={(v) => set("hpf", { cutoffHz: v })} />
+                <p className="text-[11px] leading-relaxed text-zinc-500">80–110 Hz: sese dokunmadan klima ve klavye titreşimini keser.</p>
+              </DspModuleCard>
+
+              <DspModuleCard title="Noise Gate" subtitle="Konuşma arası sessizlik" badge="Histerezis"
+                enabled={config.gate.enabled && !off} onToggle={() => set("gate", { enabled: !config.gate.enabled })}>
+                <Slider label="Eşik" valueText={`${config.gate.thresholdDb} dB`} min={-70} max={-15} step={1} accent
+                  disabled={!config.gate.enabled || off} value={config.gate.thresholdDb} onChange={(v) => set("gate", { thresholdDb: v })} />
+                <div className="grid grid-cols-2 gap-3">
+                  <Slider label="Attack" valueText={`${config.gate.attackMs} ms`} min={1} max={50} step={1}
+                    disabled={!config.gate.enabled || off} value={config.gate.attackMs} onChange={(v) => set("gate", { attackMs: v })} />
+                  <Slider label="Release" valueText={`${config.gate.releaseMs} ms`} min={30} max={500} step={10}
+                    disabled={!config.gate.enabled || off} value={config.gate.releaseMs} onChange={(v) => set("gate", { releaseMs: v })} />
+                </div>
+                              <div className="space-y-1.5 rounded-lg bg-nardo-950/70 p-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="flex-1 text-[11px] text-zinc-400">Ortamı dinle (sessiz kal)</span>
+                    {([3, 5] as const).map((sec) => (
+                      <button
+                        key={sec}
+                        disabled={cal.active}
+                        onClick={() => calRef.current(sec)}
+                        className="rounded-md border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-semibold text-orange-300 transition hover:bg-orange-500/20 disabled:opacity-50"
+                      >
+                        {sec} sn
+                      </button>
+                    ))}
+                  </div>
+                  {cal.active && (
+                    <div className="space-y-1">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-nardo-800">
+                        <div className="h-full bg-orange-500 transition-all" style={{ width: `${cal.progress * 100}%` }} />
+                      </div>
+                      <p className="text-[11px] text-orange-300">Dinleniyor... konuşma, sessiz kal.</p>
+                    </div>
+                  )}
+                  {!cal.active && cal.msg && <p className="text-[11px] leading-snug text-emerald-300">{cal.msg}</p>}
+                </div>
+              </DspModuleCard>
+
+              <DspModuleCard title="De-Esser" subtitle="S ve Ş cızırtısını yumuşatır" badge="Split-band"
+                enabled={config.deEsser.enabled && !off} onToggle={() => set("deEsser", { enabled: !config.deEsser.enabled })}>
+                <Slider label="Frekans (erkek 5k · kadın 7k)" valueText={`${(config.deEsser.freqHz / 1000).toFixed(1)} kHz`} min={3000} max={10000} step={100} accent
+                  disabled={!config.deEsser.enabled || off} value={config.deEsser.freqHz} onChange={(v) => set("deEsser", { freqHz: v })} />
+                <div className="grid grid-cols-2 gap-3">
+                  <Slider label="Eşik" valueText={`${config.deEsser.thresholdDb} dB`} min={-60} max={-10} step={1}
+                    disabled={!config.deEsser.enabled || off} value={config.deEsser.thresholdDb} onChange={(v) => set("deEsser", { thresholdDb: v })} />
+                  <Slider label="Maks. kısma" valueText={`${config.deEsser.maxReductionDb} dB`} min={0} max={12} step={1}
+                    disabled={!config.deEsser.enabled || off} value={config.deEsser.maxReductionDb} onChange={(v) => set("deEsser", { maxReductionDb: v })} />
+                </div>
+              </DspModuleCard>
+            </div>
+          )}
+
+          {tab === "dynamics" && (
+            <div className="grid grid-cols-2 gap-3">
+              <DspModuleCard title="Kompresör" subtitle="Seviye dengesi ve dolgunluk" badge={`${config.compressor.ratio.toFixed(1)}:1`}
+                enabled={config.compressor.enabled && !off} onToggle={() => set("compressor", { enabled: !config.compressor.enabled })}>
+                <div className="grid grid-cols-2 gap-3">
+                  <Slider label="Threshold" valueText={`${config.compressor.thresholdDb} dB`} min={-40} max={-4} step={1} accent
+                    disabled={!config.compressor.enabled || off} value={config.compressor.thresholdDb} onChange={(v) => set("compressor", { thresholdDb: v })} />
+                  <Slider label="Ratio" valueText={`${config.compressor.ratio.toFixed(1)}:1`} min={1.2} max={10} step={0.2}
+                    disabled={!config.compressor.enabled || off} value={config.compressor.ratio} onChange={(v) => set("compressor", { ratio: v })} />
+                  <Slider label="Attack" valueText={`${config.compressor.attackMs} ms`} min={1} max={60} step={1}
+                    disabled={!config.compressor.enabled || off} value={config.compressor.attackMs} onChange={(v) => set("compressor", { attackMs: v })} />
+                  <Slider label="Release" valueText={`${config.compressor.releaseMs} ms`} min={20} max={400} step={5}
+                    disabled={!config.compressor.enabled || off} value={config.compressor.releaseMs} onChange={(v) => set("compressor", { releaseMs: v })} />
+                </div>
+                <Slider label="Makeup Gain" valueText={`${fmt(config.compressor.makeupDb)} dB`} min={0} max={12} step={0.5}
+                  disabled={!config.compressor.enabled || off} value={config.compressor.makeupDb} onChange={(v) => set("compressor", { makeupDb: v })} />
+              </DspModuleCard>
+
+              <DspModuleCard title="Soft Limiter" subtitle="Bağırma ve patlamalara karşı tavan" badge="Soft-clip"
+                enabled={config.limiter.enabled && !off} onToggle={() => set("limiter", { enabled: !config.limiter.enabled })}>
+                <Slider label="Tavan (Ceiling)" valueText={`${config.limiter.ceilingDb.toFixed(1)} dBFS`} min={-6} max={0} step={0.1} accent
+                  disabled={!config.limiter.enabled || off} value={config.limiter.ceilingDb} onChange={(v) => set("limiter", { ceilingDb: v })} />
+                <div className="flex items-start gap-2 rounded-lg bg-nardo-950/70 p-2.5 text-[11px] text-zinc-400">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
+                  <span>Tavana yaklaşırken sesi yumuşakça sıkıştırır; sert kırpma (cızırtı) oluşmaz.</span>
+                </div>
+              </DspModuleCard>
+            </div>
+          )}
+
+          {tab === "eq" && (
+            <DspModuleCard title="Parametrik Equalizer (5 Bant)" subtitle="Ses tonu ve frekans dengesi" badge="Biquad"
+              enabled={config.eq.enabled && !off} onToggle={() => set("eq", { enabled: !config.eq.enabled })}>
+              <EqVisualizer bands={config.eq.bands} enabled={config.eq.enabled && !off} />
+              <div className="grid grid-cols-5 gap-2.5">
+                {config.eq.bands.map((b) => (
+                  <div key={b.id} className="space-y-1.5 rounded-lg border border-nardo-700/70 bg-nardo-950/70 p-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-zinc-200">{b.label}</span>
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        {b.freq >= 1000 ? `${(b.freq / 1000).toFixed(1)}k` : `${b.freq}Hz`}
+                      </span>
+                    </div>
+                    <div className="text-center font-mono text-xs font-bold text-orange-400">{fmt(b.gainDb)} dB</div>
+                    <input type="range" min={-12} max={12} step={0.5} className="wess-slider"
+                      disabled={!config.eq.enabled || off} value={b.gainDb}
+                      onChange={(e) => updateBandGain(b.id, parseFloat(e.target.value))} />
+                  </div>
+                ))}
+              </div>
+            </DspModuleCard>
+          )}
+        </div>
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tab, config, off, cal]
   );
 
   return (
@@ -503,7 +634,7 @@ export default function App() {
               </div>
               <div className="space-y-1">
                 <label className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Mikrofon)
+                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Mikrofon / CABLE)
                 </label>
                 <select
                   value={selectedOutput}
@@ -542,134 +673,15 @@ export default function App() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <TabBtn id="clean">Temizlik</TabBtn>
-          <TabBtn id="dynamics">Dinamik</TabBtn>
-          <TabBtn id="eq">Ekolayzer</TabBtn>
+          {tabBtn("clean", "Temizlik")}
+          {tabBtn("dynamics", "Dinamik")}
+          {tabBtn("eq", "Ekolayzer")}
           <span className="ml-auto hidden text-[11px] text-zinc-500 md:block">
             {presets.find((p) => p.id === activePresetId)?.description}
           </span>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-          {tab === "clean" && (
-            <div className="grid grid-cols-3 gap-3">
-              <DspModuleCard title="AI Gürültü Engelleme" subtitle="Klavye, fan, klima, arka plan sesi" badge="RNNoise"
-                enabled={config.noise.enabled && !off} onToggle={() => set("noise", { enabled: !config.noise.enabled })}>
-                <Slider label="Güç" valueText={`%${Math.round(config.noise.strength * 100)}`} min={0} max={1} step={0.05} accent
-                  disabled={!config.noise.enabled || off} value={config.noise.strength} onChange={(v) => set("noise", { strength: v })} />
-                <p className="text-[11px] leading-relaxed text-zinc-500">Sinir ağı konuşmayı gürültüden ayırır. +10 ms gecikme. Çok gürültülü ortamda %100.</p>
-              </DspModuleCard>
-
-              <DspModuleCard title="High-Pass" subtitle="Uğultu ve masa titreşimi" badge="12 dB/oct"
-                enabled={config.hpf.enabled && !off} onToggle={() => set("hpf", { enabled: !config.hpf.enabled })}>
-                <Slider label="Kesim" valueText={`${config.hpf.cutoffHz} Hz`} min={20} max={250} step={5} accent
-                  disabled={!config.hpf.enabled || off} value={config.hpf.cutoffHz} onChange={(v) => set("hpf", { cutoffHz: v })} />
-                <p className="text-[11px] leading-relaxed text-zinc-500">80–110 Hz: sese dokunmadan klima ve klavye titreşimini keser.</p>
-              </DspModuleCard>
-
-              <DspModuleCard title="Noise Gate" subtitle="Konuşma arası sessizlik" badge="Histerezis"
-                enabled={config.gate.enabled && !off} onToggle={() => set("gate", { enabled: !config.gate.enabled })}>
-                <Slider label="Eşik" valueText={`${config.gate.thresholdDb} dB`} min={-70} max={-15} step={1} accent
-                  disabled={!config.gate.enabled || off} value={config.gate.thresholdDb} onChange={(v) => set("gate", { thresholdDb: v })} />
-                <div className="grid grid-cols-2 gap-3">
-                  <Slider label="Attack" valueText={`${config.gate.attackMs} ms`} min={1} max={50} step={1}
-                    disabled={!config.gate.enabled || off} value={config.gate.attackMs} onChange={(v) => set("gate", { attackMs: v })} />
-                  <Slider label="Release" valueText={`${config.gate.releaseMs} ms`} min={30} max={500} step={10}
-                    disabled={!config.gate.enabled || off} value={config.gate.releaseMs} onChange={(v) => set("gate", { releaseMs: v })} />
-                </div>
-                              <div className="space-y-1.5 rounded-lg bg-nardo-950/70 p-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="flex-1 text-[11px] text-zinc-400">Ortamı dinle (sessiz kal)</span>
-                    {([3, 5] as const).map((sec) => (
-                      <button
-                        key={sec}
-                        disabled={cal.active}
-                        onClick={() => calibrateGate(sec)}
-                        className="rounded-md border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-semibold text-orange-300 transition hover:bg-orange-500/20 disabled:opacity-50"
-                      >
-                        {sec} sn
-                      </button>
-                    ))}
-                  </div>
-                  {cal.active && (
-                    <div className="space-y-1">
-                      <div className="h-1.5 overflow-hidden rounded-full bg-nardo-800">
-                        <div className="h-full bg-orange-500 transition-all" style={{ width: `${cal.progress * 100}%` }} />
-                      </div>
-                      <p className="text-[11px] text-orange-300">Dinleniyor... konuşma, sessiz kal.</p>
-                    </div>
-                  )}
-                  {!cal.active && cal.msg && <p className="text-[11px] leading-snug text-emerald-300">{cal.msg}</p>}
-                </div>
-              </DspModuleCard>
-
-              <DspModuleCard title="De-Esser" subtitle="S ve Ş cızırtısını yumuşatır" badge="Split-band"
-                enabled={config.deEsser.enabled && !off} onToggle={() => set("deEsser", { enabled: !config.deEsser.enabled })}>
-                <Slider label="Frekans (erkek 5k · kadın 7k)" valueText={`${(config.deEsser.freqHz / 1000).toFixed(1)} kHz`} min={3000} max={10000} step={100} accent
-                  disabled={!config.deEsser.enabled || off} value={config.deEsser.freqHz} onChange={(v) => set("deEsser", { freqHz: v })} />
-                <div className="grid grid-cols-2 gap-3">
-                  <Slider label="Eşik" valueText={`${config.deEsser.thresholdDb} dB`} min={-60} max={-10} step={1}
-                    disabled={!config.deEsser.enabled || off} value={config.deEsser.thresholdDb} onChange={(v) => set("deEsser", { thresholdDb: v })} />
-                  <Slider label="Maks. kısma" valueText={`${config.deEsser.maxReductionDb} dB`} min={0} max={12} step={1}
-                    disabled={!config.deEsser.enabled || off} value={config.deEsser.maxReductionDb} onChange={(v) => set("deEsser", { maxReductionDb: v })} />
-                </div>
-              </DspModuleCard>
-            </div>
-          )}
-
-          {tab === "dynamics" && (
-            <div className="grid grid-cols-2 gap-3">
-              <DspModuleCard title="Kompresör" subtitle="Seviye dengesi ve dolgunluk" badge={`${config.compressor.ratio.toFixed(1)}:1`}
-                enabled={config.compressor.enabled && !off} onToggle={() => set("compressor", { enabled: !config.compressor.enabled })}>
-                <div className="grid grid-cols-2 gap-3">
-                  <Slider label="Threshold" valueText={`${config.compressor.thresholdDb} dB`} min={-40} max={-4} step={1} accent
-                    disabled={!config.compressor.enabled || off} value={config.compressor.thresholdDb} onChange={(v) => set("compressor", { thresholdDb: v })} />
-                  <Slider label="Ratio" valueText={`${config.compressor.ratio.toFixed(1)}:1`} min={1.2} max={10} step={0.2}
-                    disabled={!config.compressor.enabled || off} value={config.compressor.ratio} onChange={(v) => set("compressor", { ratio: v })} />
-                  <Slider label="Attack" valueText={`${config.compressor.attackMs} ms`} min={1} max={60} step={1}
-                    disabled={!config.compressor.enabled || off} value={config.compressor.attackMs} onChange={(v) => set("compressor", { attackMs: v })} />
-                  <Slider label="Release" valueText={`${config.compressor.releaseMs} ms`} min={20} max={400} step={5}
-                    disabled={!config.compressor.enabled || off} value={config.compressor.releaseMs} onChange={(v) => set("compressor", { releaseMs: v })} />
-                </div>
-                <Slider label="Makeup Gain" valueText={`${fmt(config.compressor.makeupDb)} dB`} min={0} max={12} step={0.5}
-                  disabled={!config.compressor.enabled || off} value={config.compressor.makeupDb} onChange={(v) => set("compressor", { makeupDb: v })} />
-              </DspModuleCard>
-
-              <DspModuleCard title="Soft Limiter" subtitle="Bağırma ve patlamalara karşı tavan" badge="Soft-clip"
-                enabled={config.limiter.enabled && !off} onToggle={() => set("limiter", { enabled: !config.limiter.enabled })}>
-                <Slider label="Tavan (Ceiling)" valueText={`${config.limiter.ceilingDb.toFixed(1)} dBFS`} min={-6} max={0} step={0.1} accent
-                  disabled={!config.limiter.enabled || off} value={config.limiter.ceilingDb} onChange={(v) => set("limiter", { ceilingDb: v })} />
-                <div className="flex items-start gap-2 rounded-lg bg-nardo-950/70 p-2.5 text-[11px] text-zinc-400">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
-                  <span>Tavana yaklaşırken sesi yumuşakça sıkıştırır; sert kırpma (cızırtı) oluşmaz.</span>
-                </div>
-              </DspModuleCard>
-            </div>
-          )}
-
-          {tab === "eq" && (
-            <DspModuleCard title="Parametrik Equalizer (5 Bant)" subtitle="Ses tonu ve frekans dengesi" badge="Biquad"
-              enabled={config.eq.enabled && !off} onToggle={() => set("eq", { enabled: !config.eq.enabled })}>
-              <EqVisualizer bands={config.eq.bands} enabled={config.eq.enabled && !off} />
-              <div className="grid grid-cols-5 gap-2.5">
-                {config.eq.bands.map((b) => (
-                  <div key={b.id} className="space-y-1.5 rounded-lg border border-nardo-700/70 bg-nardo-950/70 p-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-zinc-200">{b.label}</span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {b.freq >= 1000 ? `${(b.freq / 1000).toFixed(1)}k` : `${b.freq}Hz`}
-                      </span>
-                    </div>
-                    <div className="text-center font-mono text-xs font-bold text-orange-400">{fmt(b.gainDb)} dB</div>
-                    <input type="range" min={-12} max={12} step={0.5} className="wess-slider"
-                      disabled={!config.eq.enabled || off} value={b.gainDb}
-                      onChange={(e) => updateBandGain(b.id, parseFloat(e.target.value))} />
-                  </div>
-                ))}
-              </div>
-            </DspModuleCard>
-          )}
-        </div>
+        {tabContent}
         </>)}
 </div>
       </main>

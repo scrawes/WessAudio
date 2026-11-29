@@ -1,8 +1,13 @@
 # Değişiklikler
 
+## 0.8.2
+- Düzeltme: motor açıkken sekmeler arası geçiş takılıyordu (düğmeler her ölçüm güncellemesinde yeniden oluşturuluyordu); sekme içeriği artık sadece ayar değişince çizilir
+- Cihaz adları her yerde özgün haliyle gösterilir (CABLE Input/Output)
+- Pencere biraz daha uzun açılır (980x720), alt kısım kesilmez
+
 ## 0.8.0
 - Yeni: ilk açılışta Kurulum sihirbazı (mikrofon seç, sanal mikrofonu kur, Discord/OBS adımı); overlay menüsünden yeniden açılır
-- Sanal mikrofon uygulama içinde "WessAudio Sanal Mikrofon" olarak görünür; sürücü VB-Audio'nun resmi sitesinden indirilir
+- Sanal mikrofon her yerde özgün adıyla (CABLE) görünür, kafa karışmasın; sürücü VB-Audio'nun resmi sitesinden indirilir
 - Web sayfası yeniden tasarlandı
 
 ## 0.7.0

@@ -35,7 +35,7 @@ export const OverlayMenu: React.FC<Props> = (p) => {
     return () => document.removeEventListener("mousedown", h);
   }, []);
 
-  const Toggle = ({ v, set, label }: { v: boolean; set: (b: boolean) => void; label: string }) => (
+  const toggle = (v: boolean, set: (b: boolean) => void, label: string) => (
     <button onClick={() => set(!v)} className="flex w-full items-center justify-between py-1 text-xs text-zinc-300">
       {label}
       <span className={`relative inline-flex h-4 w-7 rounded-full transition ${v ? "bg-orange-500" : "bg-nardo-700"}`}>
@@ -59,8 +59,8 @@ export const OverlayMenu: React.FC<Props> = (p) => {
 
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-64 space-y-3 rounded-xl border border-nardo-700 bg-nardo-900 p-3 shadow-2xl shadow-black/60">
-          <Toggle v={p.on} set={p.onOn} label="Overlay göster" />
-          <Toggle v={p.cpu} set={p.onCpu} label="CPU (işlem gücü) göstergesi ekle" />
+          {toggle(p.on, p.onOn, "Overlay göster")}
+          {toggle(p.cpu, p.onCpu, "CPU (işlem gücü) göstergesi ekle")}
 
           <div>
             <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Stil</div>
@@ -102,7 +102,7 @@ export const OverlayMenu: React.FC<Props> = (p) => {
               className="mb-1 w-full rounded-md border border-nardo-700 bg-nardo-950 py-1.5 text-xs font-semibold text-zinc-200 hover:border-orange-500">
               Kurulum sihirbazını aç
             </button>
-            <Toggle v={p.autoStart} set={p.onAutoStart} label="Açılınca motoru otomatik başlat" />
+            {toggle(p.autoStart, p.onAutoStart, "Açılınca motoru otomatik başlat")}
             <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">
               Pencereyi kapatınca uygulama sistem tepsisine küçülür ve çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıkla → Çıkış.
             </p>

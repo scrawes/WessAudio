@@ -125,7 +125,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .win-bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1b1c1f}
 .win-bar i{width:11px;height:11px;border-radius:50%;background:#3a3c40}
 .win-bar b{margin-left:10px;font-size:13px;color:var(--steel);font-weight:600}
-.win-body{position:relative;aspect-ratio:980/640;background:#0f0f10}
+.win-body{position:relative;aspect-ratio:980/720;background:#0f0f10}
 .win-body img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
 .win-body img.show{opacity:1}
 .cap{margin:16px 0 0;color:#bfc2c6;max-width:60ch;min-height:3em}
@@ -221,7 +221,7 @@ footer a{text-underline-offset:4px}
   </ol>
   <div class="faq">
     <details><summary>Sesim bir yere gidiyor mu?</summary><p>Hayır. Ses bilgisayarından çıkmaz, uygulama işlemek için internet kullanmaz. Tek istisna: sanal mikrofon sürücüsünü kurarken VB-Audio'nun sitesinden indirir.</p></details>
-    <details><summary>Sanal mikrofon ne, neden lazım?</summary><p>Discord ve OBS sadece Windows'ta görünen cihazları dinleyebilir. WessAudio temiz sesi sanal bir mikrofona gönderir, sen de Discord'da onu seçersin. Kurulum sihirbazı bunu senin yerine kurar. Sürücü VB-Audio'nun CABLE'ı, Windows'ta "CABLE Output" adıyla görünür. Uygulamanın içinde ona "WessAudio Sanal Mikrofon" diyoruz.</p></details>
+    <details><summary>Sanal mikrofon ne, neden lazım?</summary><p>Discord ve OBS sadece Windows'ta görünen cihazları dinleyebilir. WessAudio temiz sesi sanal bir mikrofona gönderir, sen de Discord'da onu seçersin. Kurulum sihirbazı bunu senin yerine kurar. Sürücü VB-Audio'nun CABLE'ı. Uygulamada, Windows'ta ve Discord'da aynı adla, "CABLE Output" olarak görünür. Discord'da mikrofon olarak onu seç.</p></details>
     <details><summary>Kulaklık sekmesi için sanal mikrofon lazım mı?</summary><p>Hayır. Windows'un varsayılan çıkışı hoparlör olsun, uygulamada kulaklığını seç. Kulaklık varsayılan kalacaksa o zaman sanal cihaz gerekir.</p></details>
     <details><summary>Kendim derleyebilir miyim?</summary><p>Evet. Depodaki TEK-TIK-KUR.bat dosyasına çift tıkla. Eksik araçları kurar, uygulamayı derler, masaüstüne kısayol koyar.</p></details>
   </div>

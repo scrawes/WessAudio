@@ -29,12 +29,12 @@ Sistem sesini (oyun, müzik, film) yakalayıp EQ'dan geçirir ve seçtiğin kula
 - Ayarlar **kulaklığa özel** hatırlanır; kulaklığı değiştirince onun ayarı gelir.
 - Mikrofon ve kulaklık motorları aynı anda çalışır, sekmeler arası geçmek hiçbirini durdurmaz.
 - Sanal mikrofon gerekmez: Windows varsayılan çıkışı hoparlör/monitör olsun (sessize al), Kulaklık = bağlı kulaklığın (örn. QCY H3 Lite). Uygulama kulaklıkları otomatik tanır.
-- Kulaklık Windows varsayılanı olarak kalacaksa sanal mikrofon kullan (Kaynak = WessAudio Sanal Mikrofon).
+- Kulaklık Windows varsayılanı olarak kalacaksa sanal mikrofon kullan (Kaynak = CABLE Input).
 
 ## Discord / OBS'de kullanım
 
 1. İlk açılışta **Kurulum sihirbazı** çıkar: mikrofonunu seç, **Sanal mikrofonu kur** düğmesine bas (sürücü VB-Audio'nun resmi sitesinden indirilir, yönetici izni ister).
-2. WessAudio'da çıkış otomatik **WessAudio Sanal Mikrofon** olur.
+2. WessAudio'da çıkış otomatik **CABLE Input** olarak seçilir.
 3. Discord/OBS'de mikrofon olarak **CABLE Output** seç (Windows cihazı bu adla gösterir).
 
 Sihirbazı istediğin zaman overlay menüsünden yeniden açabilirsin.
@@ -50,7 +50,7 @@ Kulaklık yerine hoparlöre çıkış verme, yoksa geri besleme (yankı) olur.
 - **Ortamı dinle (3/5 sn):** Sessiz ortamın seviyesini ölçüp Noise Gate eşiğini otomatik ayarlar
 - Overlay'e isteğe bağlı CPU göstergesi (uygulamanın gerçek işlem gücü)
 - Sessize alma düğmesi, ayarları hatırlama, açılınca motoru otomatik başlatma
-- **Kompakt arayüz:** 980×640 pencere, Temizlik / Dinamik / Ekolayzer sekmeleri
+- **Kompakt arayüz:** 980×720 pencere, Temizlik / Dinamik / Ekolayzer sekmeleri
 - Hazır profiller: Yayın, Discord & Oyun, Erkek/Kalın Ses, Kadın/İnce Ses, Gürültülü Oda, Stüdyo Vokal, Bypass
 - Kendi profilini kaydet
 - Rust ile yazılmış ses motoru, sistem tepsisinde çalışır, hafif (~10 MB)
@@ -77,8 +77,8 @@ cd src-tauri && cargo test
 ## Yeni sürüm yayınlama (geliştirici için)
 
 ```
-git tag v0.8.0
-git push origin v0.8.0
+git tag v0.8.2
+git push origin v0.8.2
 ```
 
 GitHub Actions Windows kurucusunu otomatik derler ve **Releases** sayfasına yükler.

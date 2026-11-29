@@ -168,7 +168,7 @@ export const HeadphonePanel: React.FC<Props> = ({ hp, devices, onRefresh, onSave
           <li>Kulaklığı değiştirince onun ayarı otomatik gelir.</li>
         </ol>
         <p className="mt-2">
-          Kulaklık Windows'un varsayılanı olarak kalsın istiyorsan WessAudio Sanal Mikrofon'u kullan: Windows'ta varsayılan çıkışı ona yap,
+          Kulaklık Windows'un varsayılanı olarak kalsın istiyorsan sanal mikrofonu (CABLE Input) kullan: Windows'ta varsayılan çıkışı ona yap,
           Kaynak olarak onu seç. Mikrofon motorunun çıkışı da aynı cihazı kullanıyorsa ikinci bir sanal cihaz gerekir.
         </p>
       </details>

@@ -115,7 +115,7 @@ export const SetupWizard: React.FC<Props> = (p) => {
               <div className="rounded-lg border border-nardo-700 bg-nardo-950 px-3 py-2 font-mono text-[12px] text-orange-300">
                 {vIn ? vIn.name : "CABLE Output (VB-Audio Virtual Cable)"}
               </div>
-              <p className="text-zinc-500">Windows bu cihazı sürücünün kendi adıyla gösterir. WessAudio içinde aynı cihaz "WessAudio Sanal Mikrofon" olarak geçer.</p>
+              <p className="text-zinc-500">Uygulamada, Windows'ta ve Discord'da cihaz hep aynı adla görünür, listede bu adı seç.</p>
               <p>Hazırsan motoru başlatalım. Pencereyi kapatsan da uygulama tepsiden çalışmaya devam eder.</p>
             </>
           )}
