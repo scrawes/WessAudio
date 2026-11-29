@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WessAudio DSP</title>
+<meta name="description" content="Gerçek zamanlı mikrofon işleme, yapay zeka gürültü engelleme ve kulaklık EQ'su. Windows için ücretsiz.">
+<link rel="icon" href="logo.svg">
+<style>
+:root{--bg:#0b0c0e;--panel:#14161a;--line:#24272d;--text:#e9eaec;--mut:#9a9fa8;--acc:#f97316;--acc2:#fb923c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{font-size:22px;letter-spacing:-.5px}.brand b{font-weight:800}.brand span{font-weight:400;color:var(--mut)}
+nav a.link{color:var(--mut);font-size:14px;margin-left:20px}nav a.link:hover{color:var(--text)}
+.hero{text-align:center;padding:56px 0 36px}
+.badge{display:inline-block;font-size:12px;letter-spacing:.08em;color:var(--acc2);border:1px solid #4a2a12;background:#1d120a;border-radius:999px;padding:4px 12px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.08;letter-spacing:-1.5px;margin:18px 0 14px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--mut);max-width:640px;margin:0 auto 28px;font-size:18px}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;padding:14px 26px;border-radius:12px;box-shadow:0 8px 30px #f9731640;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--text);margin-left:10px}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+.shot{margin:40px auto 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px #000a}
+.shot img{display:block;width:100%;height:auto}
+section{padding:56px 0}
+h2{font-size:30px;letter-spacing:-.8px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mut);font-size:14.5px}
+.card .t{font-size:11px;letter-spacing:.1em;color:var(--acc2);font-weight:700;margin-bottom:8px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.shots figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{padding:10px 14px;color:var(--mut);font-size:13px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;position:relative}
+ol.steps li:before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:800;font-size:14px}
+code{background:#1c1f25;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}details p{color:var(--mut);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:560px){.btn.ghost{margin:10px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand"><b>Wess</b><span>Audio</span></div>
+  <div><a class="link" href="#ozellikler">Özellikler</a><a class="link" href="#kurulum">Kurulum</a><a class="link" href="#sss">SSS</a><a class="link" href="https://github.com/scrawes/WessAudio">GitHub</a></div>
+</nav>
+
+<header class="hero">
+  <span class="badge">WINDOWS · ÜCRETSİZ · YEREL</span>
+  <h1>Mikrofonun <em>stüdyo</em> gibi.<br>Kulaklığın da.</h1>
+  <p class="lead">Gerçek zamanlı ses işleme motoru: yapay zeka gürültü engelleme, EQ, kompresör ve kulaklık ayarı. Discord, OBS, Zoom ve oyunlar için.</p>
+  <a class="btn" href="https://github.com/scrawes/WessAudio/releases/latest">⬇ Windows için indir</a>
+  <a class="btn ghost" href="https://github.com/scrawes/WessAudio">GitHub'da gör</a>
+  <p class="note">Windows 10/11 · Yönetici izni gerekmez · Ses bilgisayarından çıkmaz</p>
+  <div class="shot"><img src="screenshots/02-motor-aktif.png" alt="WessAudio DSP ana ekran"></div>
+</header>
+
+<section id="ozellikler">
+  <h2>Neler yapar?</h2>
+  <p class="sub">Küçük, hızlı ve sistem tepsisinde sessizce çalışır.</p>
+  <div class="grid">
+    <div class="card"><div class="t">YAPAY ZEKA</div><h3>Gürültü engelleme</h3><p>RNNoise sinir ağı konuşmayı gürültüden ayırır. Klavye, fan, klima ve arka plan sesi gider. Gücü ayarlanır, gecikme yaklaşık 10 ms.</p></div>
+    <div class="card"><div class="t">MİKROFON</div><h3>Tam ses zinciri</h3><p>High-Pass, Noise Gate, 5 bant EQ, De-Esser, kompresör ve yumuşak limiter. Hazır profiller ve kendi profillerin.</p></div>
+    <div class="card"><div class="t">SOUNDHUB</div><h3>Kulaklık EQ</h3><p>Sistem sesini yakalayıp EQ'dan geçirir. Kablolu, Bluetooth, USB fark etmez. Ayarlar kulaklığa özel hatırlanır.</p></div>
+    <div class="card"><div class="t">OTOMATİK</div><h3>Ortamı dinle</h3><p>3 veya 5 saniye sessiz kal, uygulama ortam seviyesini ölçüp noise gate eşiğini kendisi ayarlasın.</p></div>
+    <div class="card"><div class="t">OVERLAY</div><h3>Köşede durum göstergesi</h3><p>4 stil, 4 köşe. İstersen uygulamanın CPU kullanımını da gösterir. Tıklamaları engellemez.</p></div>
+    <div class="card"><div class="t">HAFİF</div><h3>Rust ile yazıldı</h3><p>Ses motoru Rust, arayüz Tauri. X'e basınca tepsiye küçülür, çalışmaya devam eder.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ekran görüntüleri</h2>
+  <p class="sub">Kompakt 980×640 arayüz.</p>
+  <div class="shots">
+    <figure><img loading="lazy" src="screenshots/01-temizlik.png" alt="Temizlik"><figcaption>Temizlik: AI gürültü engelleme, High-Pass, Noise Gate</figcaption></figure>
+    <figure><img loading="lazy" src="screenshots/03-dinamik.png" alt="Dinamik"><figcaption>Dinamik: kompresör ve limiter</figcaption></figure>
+    <figure><img loading="lazy" src="screenshots/04-ekolayzer.png" alt="Ekolayzer"><figcaption>Ekolayzer: 5 bant</figcaption></figure>
+    <figure><img loading="lazy" src="screenshots/07-kulaklik.png" alt="Kulaklık"><figcaption>Kulaklık: SoundHub EQ</figcaption></figure>
+  </div>
+</section>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="sub">3 adım.</p>
+  <ol class="steps">
+    <li><b>İndir.</b> <a href="https://github.com/scrawes/WessAudio/releases/latest" style="color:var(--acc2)">Releases</a> sayfasından <code>WessAudio.DSP_..._x64-setup.exe</code> dosyasını indir.</li>
+    <li><b>Kur.</b> Çift tıkla. SmartScreen uyarısı çıkarsa <i>Ek bilgi → Yine de çalıştır</i> de, uygulama henüz imzalı değil.</li>
+    <li><b>Başlat.</b> WessAudio DSP'yi aç ve <b>MOTORU BAŞLAT</b>'a bas.</li>
+  </ol>
+</section>
+
+<section id="sss">
+  <h2>Sık sorulanlar</h2>
+  <details><summary>Discord / OBS'de nasıl kullanırım?</summary><p>Ücretsiz <a href="https://vb-audio.com/Cable/" style="color:var(--acc2)">VB-Audio Virtual Cable</a> kur. WessAudio'da giriş gerçek mikrofonun, çıkış CABLE Input olsun. Discord veya OBS'de mikrofon olarak CABLE Output'u seç.</p></details>
+  <details><summary>Sesim bir yere gönderiliyor mu?</summary><p>Hayır. Tüm işleme bilgisayarında yerel yapılır, uygulama internet bağlantısı kullanmaz.</p></details>
+  <details><summary>Kulaklık sekmesi sanal kablo istiyor mu?</summary><p>Gerekmez. Windows varsayılan çıkışı hoparlör olsun (sessize al), uygulamada kulaklığını seç. Kulaklık Windows varsayılanı olarak kalacaksa sanal kablo kullan.</p></details>
+  <details><summary>Kaynaktan nasıl derlerim?</summary><p>Repodaki <code>TEK-TIK-KUR.bat</code> dosyasına çift tıkla. Node.js ve Rust gerekir, eksikleri kurulum betiği tamamlar.</p></details>
+</section>
+
+<footer><span>© WessAudio DSP</span><a href="https://github.com/scrawes/WessAudio">github.com/scrawes/WessAudio</a></footer>
+</div>
+</body>
+</html>
