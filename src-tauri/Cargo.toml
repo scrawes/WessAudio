@@ -1,6 +1,6 @@
 [package]
 name = "wessaudio-dsp"
-version = "0.7.0"
+version = "0.8.0"
 description = "WessAudio DSP — Real-Time Universal Microphone & Voice Engine"
 authors = ["Bora Kocael <scrawes>"]
 edition = "2021"

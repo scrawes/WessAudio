@@ -164,7 +164,7 @@ footer a{text-underline-offset:4px}
 <section class="hero on-orange">
   <h1 class="disp"><span class="ln"><span>Arkada fan.</span></span><span class="ln"><span>Sen temiz.</span></span></h1>
   <div class="hero-row">
-    <p>Mikrofonundan klavyeyi, fanı ve arka plan konuşmasını siler. Kulaklığına EQ takar. Windows için, ücretsiz.</p>
+    <p>Klavyen, fanın, arkadaki TV. Hepsini mikrofonundan siler. Kulaklığına da EQ koyar. Windows'ta ücretsiz.</p>
     <div><a class="cta" href="https://github.com/scrawes/WessAudio/releases/latest">Windows için indir</a><a class="sub-cta" href="https://github.com/scrawes/WessAudio">Kaynak kodu</a></div>
   </div>
 
@@ -172,16 +172,16 @@ footer a{text-underline-offset:4px}
     <div class="demo-top">
       <button class="sw" id="aiSw" aria-pressed="false"><i></i><span id="aiLbl">Gürültü engelleme kapalı</span></button>
       <label class="rng">Ortam gürültüsü <input type="range" id="noiseR" min="0" max="100" value="72"></label>
-      <div class="readout"><div>Arka plan<b id="rdNoise">-18 dB</b></div><div class="ok">Gecikme<b>~10 ms</b></div></div>
+      <div class="readout"><div>Arka plan<b id="rdNoise">-18 dB</b></div><div class="ok">AI gecikmesi<b>~10 ms</b></div></div>
     </div>
     <canvas id="wave"></canvas>
-    <p class="demo-note">Temsili çizim: turuncu çizgi konuşman, gri çizgi mikrofona giren gürültü. Rakamlar gerçek ölçüm değil.</p>
+    <p class="demo-note">Bu bir çizim, ölçüm değil. Turuncu çizgi sesin, gri çizgi mikrofona giren gürültü.</p>
   </div>
 </section>
 
 <section class="chain" id="zincir">
-  <h2 class="h2 disp">Sesin 7 durak<br>geçer.</h2>
-  <p class="lede">Mikrofondan çıkan her ses bu sırayla işlenir. Bir durağa bas, o durakta sese ne olduğunu gör.</p>
+  <h2 class="h2 disp">Sesin 7 yerden<br>geçer.</h2>
+  <p class="lede">Sen konuşunca ses mikrofondan çıkıp Discord'a varana kadar bu yedi yerden geçer. Birine bas, orada ne olduğunu gör.</p>
   <div class="path" id="path" role="tablist" aria-label="Ses zinciri durakları">
     <div class="pulse" id="pulse"></div>
   </div>
@@ -192,20 +192,20 @@ footer a{text-underline-offset:4px}
 </section>
 
 <section class="eq on-mist" id="kulaklik">
-  <h2 class="h2 disp">Kulaklığın<br>da ayarlı.</h2>
-  <p class="lede">Oyun, müzik ve film sesini de aynı motordan geçirirsin. Kablolu ya da Bluetooth, fark etmez. Aşağıda gerçekten çalışan bir deneme var: çal, sonra çizgiyi sürükle.</p>
+  <h2 class="h2 disp">Kulaklığına<br>da dokun.</h2>
+  <p class="lede">Oyun, müzik, film. Hepsi aynı motordan geçer. Kablolu mu Bluetooth mu, fark etmez. Aşağıda deneyebilirsin: sesi çal, sonra eğriyi sürükle.</p>
   <div class="eq-grid">
     <div class="chips" id="chips"></div>
     <div class="eqbox">
       <canvas id="eqc"></canvas>
       <div class="sl5" id="sl5"></div>
     </div>
-    <div><button class="play" id="play"><svg viewBox="0 0 16 16" id="playIc"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg><span id="playTx">Örnek sesi çal</span></button><span class="hint">Sesi kısık başlat. Ayarlar uygulamadakiyle aynı mantıkta, değerler temsilidir.</span></div>
+    <div><button class="play" id="play"><svg viewBox="0 0 16 16" id="playIc"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg><span id="playTx">Örnek sesi çal</span></button><span class="hint">Sesi kısık tut. Eğri gerçek, ama hazır ayarların değerleri örnek.</span></div>
   </div>
 </section>
 
 <section class="screens" id="ekran">
-  <h2 class="h2 disp">İçeride <em>böyle</em><br>görünür.</h2>
+  <h2 class="h2 disp">Uygulama<br><em>böyle</em> görünür.</h2>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div class="win"><div class="win-bar"><i></i><i></i><i></i><b>WessAudio DSP</b></div><div class="win-body" id="winBody"></div></div>
   <p class="cap" id="cap"></p>
@@ -215,15 +215,15 @@ footer a{text-underline-offset:4px}
   <h2 class="disp">İndir.<br>Kur. Konuş.</h2>
   <a class="cta" href="https://github.com/scrawes/WessAudio/releases/latest">WessAudio DSP'yi indir</a>
   <ol class="steps">
-    <li><b>İndir</b>Releases sayfasından <code>setup.exe</code> dosyasını al.</li>
-    <li><b>Kur</b>Çift tıkla. SmartScreen çıkarsa Ek bilgi, Yine de çalıştır de. Uygulama henüz imzalı değil.</li>
-    <li><b>Başlat</b>Motoru Başlat'a bas. Discord ya da OBS'de mikrofon olarak CABLE Output'u seç.</li>
+    <li><b>İndir</b>Releases sayfasındaki setup.exe dosyasını al.</li>
+    <li><b>Kur</b>Çift tıkla. SmartScreen uyarırsa Ek bilgi, sonra Yine de çalıştır. Henüz imzalı değiliz.</li>
+    <li><b>Başlat</b>İlk açılışta sihirbaz mikrofonunu seçtirir ve sanal mikrofonu kurar. Sonra Discord'da onu seçersin.</li>
   </ol>
   <div class="faq">
-    <details><summary>Sesim bir yere gidiyor mu?</summary><p>Hayır. Her şey bilgisayarında işlenir. Uygulama internet bağlantısı kullanmaz.</p></details>
-    <details><summary>Discord ve OBS'de nasıl kullanırım?</summary><p>Ücretsiz VB-Audio Virtual Cable'ı kur. WessAudio'da giriş gerçek mikrofonun, çıkış CABLE Input olsun. Discord'da mikrofon olarak CABLE Output'u seç.</p></details>
-    <details><summary>Kulaklık sekmesi için sanal kablo gerekiyor mu?</summary><p>Gerekmez. Windows'un varsayılan çıkışı hoparlör olsun, uygulamada kulaklığını seç. Kulaklık Windows'ta varsayılan kalacaksa sanal kablo kullan.</p></details>
-    <details><summary>Kendim derleyebilir miyim?</summary><p>Evet. Depodaki TEK-TIK-KUR.bat dosyasına çift tıkla. Eksik araçları kurar, uygulamayı derler ve masaüstüne kısayol koyar.</p></details>
+    <details><summary>Sesim bir yere gidiyor mu?</summary><p>Hayır. Ses bilgisayarından çıkmaz, uygulama işlemek için internet kullanmaz. Tek istisna: sanal mikrofon sürücüsünü kurarken VB-Audio'nun sitesinden indirir.</p></details>
+    <details><summary>Sanal mikrofon ne, neden lazım?</summary><p>Discord ve OBS sadece Windows'ta görünen cihazları dinleyebilir. WessAudio temiz sesi sanal bir mikrofona gönderir, sen de Discord'da onu seçersin. Kurulum sihirbazı bunu senin yerine kurar. Sürücü VB-Audio'nun CABLE'ı, Windows'ta "CABLE Output" adıyla görünür. Uygulamanın içinde ona "WessAudio Sanal Mikrofon" diyoruz.</p></details>
+    <details><summary>Kulaklık sekmesi için sanal mikrofon lazım mı?</summary><p>Hayır. Windows'un varsayılan çıkışı hoparlör olsun, uygulamada kulaklığını seç. Kulaklık varsayılan kalacaksa o zaman sanal cihaz gerekir.</p></details>
+    <details><summary>Kendim derleyebilir miyim?</summary><p>Evet. Depodaki TEK-TIK-KUR.bat dosyasına çift tıkla. Eksik araçları kurar, uygulamayı derler, masaüstüne kısayol koyar.</p></details>
   </div>
   <footer><span>WessAudio DSP</span><a href="https://github.com/scrawes/WessAudio">github.com/scrawes/WessAudio</a></footer>
 </section>
@@ -295,13 +295,13 @@ if(RM)drawWave(0);else requestAnimationFrame(loop);
 
 /* ---- CHAIN ---- */
 var stages=[
- {n:"High-Pass",t:"Masadan ve klimadan gelen alçak uğultuyu keser. Sesinin kalınlığına dokunmaz."},
- {n:"AI gürültü",t:"Sinir ağı konuşmayı arar, gerisini bastırır. Klavye, fan, arka plandaki konuşma."},
- {n:"Noise Gate",t:"Konuşmazken kanalı kapatır. Eşiğin etrafında titremez."},
- {n:"Ekolayzer",t:"5 bant. 250 Hz'deki çamuru alır, netliği 4 kHz'e koyar."},
- {n:"De-Esser",t:"Yalnızca S ve Ş cızırtısını kısar. Sesin geri kalanı aynı kalır."},
- {n:"Kompresör",t:"Fısıltıyla bağırma arasındaki farkı daraltır. Ses dengeli çıkar."},
- {n:"Limiter",t:"Bağırınca ya da öksürünce kulakları patlatmaz. Tavanı yumuşak tutar."}
+ {n:"High-Pass",t:"Masanın titreşimini, klimanın uğultusunu keser. Sesin kalın kalır."},
+ {n:"AI gürültü",t:"Bir sinir ağı konuşmayı tanır, gerisini kısar. Klavye, fan, arkadaki sohbet gider."},
+ {n:"Noise Gate",t:"Susunca mikrofonu kapatır. Eşiğin etrafında açılıp kapanıp durmaz."},
+ {n:"Ekolayzer",t:"250 Hz'deki boğukluğu alır, 4 kHz'e netlik katar."},
+ {n:"De-Esser",t:"Sadece S ve Ş'nin cızırtısını kısar. Gerisine dokunmaz."},
+ {n:"Kompresör",t:"Fısıldamayla bağırma arasını daraltır. Karşıdaki sürekli ses ayarlamak zorunda kalmaz."},
+ {n:"Limiter",t:"Bağırdın ya da öksürdün, kulaklar yine sağlam. Ses tavana çarpmadan yumuşakça durur."}
 ];
 var path=$("path"), pulse=$("pulse"), cur=0, auto=true, bac=$("bac"), bv=fit(bac), bph=0;
 stages.forEach(function(s,i){
@@ -442,12 +442,12 @@ setGain(0,0);for(var q=1;q<5;q++)setGain(q,0);
 
 /* ---- SCREENS ---- */
 var SC=[
- ["Temizlik","screenshots/01-temizlik.png","AI gürültü engelleme, High-Pass ve Noise Gate tek sekmede. Ortamı dinle düğmesi eşiği senin yerine ayarlar."],
- ["Dinamik","screenshots/03-dinamik.png","Kompresör ve limiter. Fısıltı ile bağırma arasındaki farkı sen belirlersin."],
- ["Ekolayzer","screenshots/04-ekolayzer.png","5 bantlı parametrik EQ. Ses tonunu bantları sürükleyerek ayarlarsın."],
- ["Kulaklık","screenshots/07-kulaklik.png","Bağlı kulaklığını seç, hazır ayarlardan birini aç. Ayarlar o kulaklığa özel hatırlanır."],
- ["Overlay","screenshots/05-overlay-stilleri.png","Köşede küçük bir durum göstergesi. 4 stil ve 4 köşe, tıklamaları engellemez."],
- ["Ortamı dinle","screenshots/09-ortam-dinle.png","3 ya da 5 saniye sessiz kal, uygulama ortam gürültüsünü ölçüp gate eşiğini ayarlasın."]
+ ["Temizlik","screenshots/01-temizlik.png","Gürültü engelleme, High-Pass ve Noise Gate aynı sekmede. Ortamı dinle düğmesi eşiği senin yerine ayarlar."],
+ ["Dinamik","screenshots/03-dinamik.png","Kompresör ve limiter. Fısıltıyla bağırma arasının ne kadar daralacağına sen karar verirsin."],
+ ["Ekolayzer","screenshots/04-ekolayzer.png","5 bantlı EQ. Sesin tonunu bantları sürükleyerek ayarlarsın."],
+ ["Kulaklık","screenshots/07-kulaklik.png","Takılı kulaklığını seç, hazır ayarlardan birini aç. Ayarın o kulaklık için kayıtlı kalır."],
+ ["Overlay","screenshots/05-overlay-stilleri.png","Ekranın köşesinde küçük bir gösterge. 4 stil, 4 köşe. Tıklamalarını engellemez."],
+ ["Ortamı dinle","screenshots/09-ortam-dinle.png","3 ya da 5 saniye sessiz kal. Uygulama odanın gürültüsünü ölçer, gate eşiğini ona göre ayarlar."]
 ];
 var tabs=$("tabs"),wb=$("winBody");
 SC.forEach(function(s,i){

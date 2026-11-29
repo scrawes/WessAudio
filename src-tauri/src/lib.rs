@@ -207,6 +207,47 @@ fn open_sound_settings() {
     }
 }
 
+/// Sanal mikrofon sürücüsünü (VB-Audio CABLE) resmi siteden indirip kurulum penceresini yönetici olarak açar.
+/// Sürücü paketlenmez: lisansı yeniden dağıtıma izin vermez, kullanıcının makinesinde indirilir.
+#[tauri::command]
+async fn install_virtual_mic() -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        tauri::async_runtime::spawn_blocking(|| {
+            use std::os::windows::process::CommandExt;
+            let script = r#"
+$ErrorActionPreference='Stop'
+$d = Join-Path $env:TEMP 'wess-vcable'
+if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+New-Item -ItemType Directory $d | Out-Null
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Invoke-WebRequest -UseBasicParsing 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip' -OutFile (Join-Path $d 'p.zip')
+Expand-Archive (Join-Path $d 'p.zip') -DestinationPath $d -Force
+$setup = Get-ChildItem $d -Filter 'VBCABLE_Setup_x64.exe' -Recurse | Select-Object -First 1
+if (-not $setup) { throw 'Kurulum dosyasi pakette bulunamadi.' }
+Start-Process $setup.FullName -Verb RunAs -Wait
+"#;
+            let out = std::process::Command::new("powershell")
+                .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script])
+                .creation_flags(0x0800_0000)
+                .output()
+                .map_err(|e| format!("PowerShell başlatılamadı: {e}"))?;
+            if out.status.success() {
+                Ok("Kurulum penceresi kapandı.".to_string())
+            } else {
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                Err(if err.is_empty() { "Kurulum tamamlanamadı (yönetici izni verilmemiş olabilir).".into() } else { err })
+            }
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(windows))]
+    {
+        Err("Sanal mikrofon kurulumu yalnızca Windows'ta çalışır.".to_string())
+    }
+}
+
 /// Uygulamanın (ve WebView2 alt süreçlerinin) toplam CPU/bellek kullanımını saniyede bir ölçer.
 fn spawn_usage_monitor(usage: Arc<Mutex<(f32, f32)>>) {
     use std::collections::HashSet;
@@ -432,6 +473,7 @@ pub fn run() {
             set_overlay_visible,
             set_overlay,
             open_sound_settings,
+            install_virtual_mic,
             start_headphone_engine,
             stop_headphone_engine,
             update_headphone_config,

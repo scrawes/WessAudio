@@ -1,3 +1,4 @@
+import { prettyDevice } from "../lib/deviceName";
 import React from "react";
 import { AlertTriangle, Headphones, Info, Power, RefreshCw, Save, Volume2 } from "lucide-react";
 import { DeviceListResponse } from "../types/dsp";
@@ -20,13 +21,13 @@ const fmt = (v: number) => (v >= 0 ? `+${v.toFixed(1)}` : v.toFixed(1));
 
 export const HeadphonePanel: React.FC<Props> = ({ hp, devices, onRefresh, onSave }) => {
   const { config } = hp;
-  const targetName = devices.outputs.find((d) => d.id === hp.target)?.name ?? "";
-  const defaultName = devices.outputs.find((d) => d.isDefault)?.name ?? "";
-  const sourceName = hp.source === "auto" ? defaultName : devices.outputs.find((d) => d.id === hp.source)?.name ?? "";
+  const targetName = prettyDevice(devices.outputs.find((d) => d.id === hp.target)?.name ?? "");
+  const defaultName = prettyDevice(devices.outputs.find((d) => d.isDefault)?.name ?? "");
+  const sourceName = prettyDevice(hp.source === "auto" ? (devices.outputs.find((d) => d.isDefault)?.name ?? "") : devices.outputs.find((d) => d.id === hp.source)?.name ?? "");
   const handsFree = /hands-?free/i.test(targetName);
   const sameDevice = !!sourceName && sourceName === targetName;
   const label = (d: { name: string; isDefault: boolean }) =>
-    `${looksLikeHeadphone(d.name) ? "🎧 " : ""}${d.name}${d.isDefault ? "  (Windows varsayılanı)" : ""}`;
+    `${looksLikeHeadphone(d.name) ? "🎧 " : ""}${prettyDevice(d.name)}${d.isDefault ? "  (Windows varsayılanı)" : ""}`;
   const out = hp.telemetry;
 
   const setBand = (id: string, gainDb: number) =>
@@ -160,15 +161,15 @@ export const HeadphonePanel: React.FC<Props> = ({ hp, devices, onRefresh, onSave
         <summary className="flex cursor-pointer items-center gap-1.5 font-semibold text-zinc-300">
           <Info className="h-3.5 w-3.5 text-orange-400" /> Nasıl çalışır? (ilk kurulum)
         </summary>
-        <p className="mt-2"><b>Kablosuz (sanal kablo) gerekmez.</b> Uygulama, Windows'un varsayılan çıkışındaki sesi yakalar (sessize alınsa da), EQ'dan geçirir ve seçtiğin kulaklığa verir. Kablolu, Bluetooth, USB, hepsi aynı çalışır.</p>
+        <p className="mt-2"><b>Kablosuz için sanal mikrofon gerekmez.</b> Uygulama, Windows'un varsayılan çıkışındaki sesi yakalar (sessize alınsa da), EQ'dan geçirir ve seçtiğin kulaklığa verir. Kablolu, Bluetooth, USB, hepsi aynı çalışır.</p>
         <ol className="mt-2 list-decimal space-y-1 pl-4">
           <li>Windows varsayılan çıkışı = hoparlör/monitör (kulaklık <b>değil</b>). Sesi kapat (sessize al).</li>
           <li>Burada Kulaklık = bağlı kulaklığın (örn. 🎧 QCY H3 Lite) → Başlat.</li>
           <li>Kulaklığı değiştirince onun ayarı otomatik gelir.</li>
         </ol>
         <p className="mt-2">
-          Kulaklık Windows'un varsayılanı olarak kalsın istiyorsan sanal kablo (VB-Cable) kullan: varsayılanı kabloya yap,
-          Kaynak olarak kabloyu seç. Mikrofon motorunun çıkışı da aynı kabloyu kullanıyorsa ikinci bir kablo gerekir.
+          Kulaklık Windows'un varsayılanı olarak kalsın istiyorsan WessAudio Sanal Mikrofon'u kullan: Windows'ta varsayılan çıkışı ona yap,
+          Kaynak olarak onu seç. Mikrofon motorunun çıkışı da aynı cihazı kullanıyorsa ikinci bir sanal cihaz gerekir.
         </p>
       </details>
     </div>

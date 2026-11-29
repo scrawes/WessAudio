@@ -98,6 +98,10 @@ export const OverlayMenu: React.FC<Props> = (p) => {
           </div>
 
           <div className="border-t border-nardo-700 pt-2">
+            <button onClick={() => { setOpen(false); window.dispatchEvent(new Event("wess-open-setup")); }}
+              className="mb-1 w-full rounded-md border border-nardo-700 bg-nardo-950 py-1.5 text-xs font-semibold text-zinc-200 hover:border-orange-500">
+              Kurulum sihirbazını aç
+            </button>
             <Toggle v={p.autoStart} set={p.onAutoStart} label="Açılınca motoru otomatik başlat" />
             <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">
               Pencereyi kapatınca uygulama sistem tepsisine küçülür ve çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıkla → Çıkış.

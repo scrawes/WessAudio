@@ -4,6 +4,8 @@ import { Mic, Volume2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Slider } from "./components/Slider";
 import { HeadphonePanel } from "./components/HeadphonePanel";
 import { ProfileDialog } from "./components/ProfileDialog";
+import { SetupWizard } from "./components/SetupWizard";
+import { prettyDevice, isVirtualMicOut } from "./lib/deviceName";
 import { useHeadphone } from "./hooks/useHeadphone";
 import { DEFAULT_PRESETS } from "./presets/defaultPresets";
 import {
@@ -57,6 +59,19 @@ export default function App() {
   const [autoStart, setAutoStart] = useState<boolean>(SAVED.autoStart ?? false);
   const [view, setView] = useState<"mic" | "hp">(SAVED.view ?? "mic");
   const [dialog, setDialog] = useState<null | "mic" | "hp">(null);
+  const SETUP_KEY = "wess-setup-v1";
+  const [wizard, setWizard] = useState<boolean>(() => {
+    try { return isTauriEnv() && !localStorage.getItem(SETUP_KEY); } catch { return false; }
+  });
+  useEffect(() => {
+    const open = () => setWizard(true);
+    window.addEventListener("wess-open-setup", open);
+    return () => window.removeEventListener("wess-open-setup", open);
+  }, []);
+  const closeWizard = () => {
+    try { localStorage.setItem(SETUP_KEY, "1"); } catch { /* yoksay */ }
+    setWizard(false);
+  };
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [tab, setTab] = useState<"clean" | "dynamics" | "eq">("clean");
@@ -94,7 +109,7 @@ export default function App() {
             // Önce son kullanılan cihazlar; yoksa varsayılan mikrofon + sanal kablo (varsa)
             const savedIn = devList.inputs.find((d) => d.id === SAVED.input);
             const savedOut = devList.outputs.find((d) => d.id === SAVED.output);
-            const cable = devList.outputs.find((d) => /cable input|vb-audio|voicemeeter/i.test(d.name));
+            const cable = devList.outputs.find((d) => isVirtualMicOut(d.name) || /voicemeeter/i.test(d.name));
             const chosenIn = savedIn || defIn;
             const chosenOut = savedOut || cable || defOut;
             if (chosenIn) setSelectedInput(chosenIn.id);
@@ -258,6 +273,24 @@ export default function App() {
     return true;
   };
 
+  const wizardFinish = async () => {
+    const vOut = devices.outputs.find((d) => isVirtualMicOut(d.name));
+    const outId = vOut ? vOut.id : selectedOutput;
+    setSelectedOutput(outId);
+    closeWizard();
+    if (isTauriEnv()) {
+      try {
+        if (isRunning) await invoke("stop_dsp_engine");
+        await invoke("start_dsp_engine", { inputId: selectedInput, outputId: outId, config });
+        setErrorMsg("");
+        setIsRunning(true);
+      } catch (err) {
+        setErrorMsg(String(err));
+        setIsRunning(false);
+      }
+    }
+  };
+
   // ── Ortamı dinle: sessiz ortamın seviyesini ölç, gate eşiğini ona göre ayarla ──
   const [cal, setCal] = useState<{ active: boolean; progress: number; msg: string }>({
     active: false,
@@ -412,6 +445,18 @@ export default function App() {
         onReset={() => handleSelectPreset(DEFAULT_PRESETS[0])}
       />
 
+      <SetupWizard
+        open={wizard}
+        devices={devices}
+        input={selectedInput}
+        output={selectedOutput}
+        desktop={isTauriEnv()}
+        onInput={setSelectedInput}
+        onOutput={setSelectedOutput}
+        onRefresh={refreshDevices}
+        onFinish={wizardFinish}
+        onClose={closeWizard}
+      />
       <ProfileDialog
         open={dialog !== null}
         title={dialog === "hp" ? "Kulaklık profilini kaydet" : "Mikrofon profilini kaydet"}
@@ -452,13 +497,13 @@ export default function App() {
                   className="w-full rounded-md border border-nardo-700 bg-nardo-950 px-2 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-orange-500 disabled:opacity-60"
                 >
                   {devices.inputs.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>{prettyDevice(d.name)}</option>
                   ))}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Kablo)
+                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Mikrofon)
                 </label>
                 <select
                   value={selectedOutput}
@@ -466,7 +511,7 @@ export default function App() {
                   className="w-full rounded-md border border-nardo-700 bg-nardo-950 px-2 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-orange-500 disabled:opacity-60"
                 >
                   {devices.outputs.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>{prettyDevice(d.name)}</option>
                   ))}
                 </select>
               </div>

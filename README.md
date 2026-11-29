@@ -28,14 +28,16 @@ Sistem sesini (oyun, müzik, film) yakalayıp EQ'dan geçirir ve seçtiğin kula
 - Hazır ayarlar: Düz, Bas Güçlendir, Müzik (V), Oyun (Ayak Sesi), Film/Diyalog, Gece Modu, Vokal. Kendi profilini de kaydedebilirsin.
 - Ayarlar **kulaklığa özel** hatırlanır; kulaklığı değiştirince onun ayarı gelir.
 - Mikrofon ve kulaklık motorları aynı anda çalışır, sekmeler arası geçmek hiçbirini durdurmaz.
-- Sanal kablo gerekmez: Windows varsayılan çıkışı hoparlör/monitör olsun (sessize al), Kulaklık = bağlı kulaklığın (örn. QCY H3 Lite). Uygulama kulaklıkları otomatik tanır.
-- Kulaklık Windows varsayılanı olarak kalacaksa sanal kablo kullan (Kaynak = kablo).
+- Sanal mikrofon gerekmez: Windows varsayılan çıkışı hoparlör/monitör olsun (sessize al), Kulaklık = bağlı kulaklığın (örn. QCY H3 Lite). Uygulama kulaklıkları otomatik tanır.
+- Kulaklık Windows varsayılanı olarak kalacaksa sanal mikrofon kullan (Kaynak = WessAudio Sanal Mikrofon).
 
 ## Discord / OBS'de kullanım
 
-1. [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) kur (ücretsiz).
-2. WessAudio'da giriş: gerçek mikrofonun, çıkış: **CABLE Input** (varsa otomatik seçilir).
-3. Discord/OBS'de mikrofon olarak **CABLE Output** seç.
+1. İlk açılışta **Kurulum sihirbazı** çıkar: mikrofonunu seç, **Sanal mikrofonu kur** düğmesine bas (sürücü VB-Audio'nun resmi sitesinden indirilir, yönetici izni ister).
+2. WessAudio'da çıkış otomatik **WessAudio Sanal Mikrofon** olur.
+3. Discord/OBS'de mikrofon olarak **CABLE Output** seç (Windows cihazı bu adla gösterir).
+
+Sihirbazı istediğin zaman overlay menüsünden yeniden açabilirsin.
 
 Kulaklık yerine hoparlöre çıkış verme, yoksa geri besleme (yankı) olur.
 
@@ -75,8 +77,8 @@ cd src-tauri && cargo test
 ## Yeni sürüm yayınlama (geliştirici için)
 
 ```
-git tag v0.7.0
-git push origin v0.7.0
+git tag v0.8.0
+git push origin v0.8.0
 ```
 
 GitHub Actions Windows kurucusunu otomatik derler ve **Releases** sayfasına yükler.
