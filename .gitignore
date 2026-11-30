@@ -13,7 +13,7 @@ src-tauri/WixTools/
 .DS_Store
 Thumbs.db
 
-WessAudio-DSP.exe
-WessAudio.ico
+BoveyaAudio.exe
+BoveyaAudio.ico
 kurulum-log.txt
 src-tauri/gen/

@@ -1,13 +1,13 @@
 [package]
-name = "wessaudio-dsp"
-version = "0.8.2"
-description = "WessAudio DSP — Real-Time Universal Microphone & Voice Engine"
+name = "boveya-audio"
+version = "0.8.3"
+description = "Boveya Audio — gerçek zamanlı mikrofon ses işleme uygulaması"
 authors = ["Bora Kocael <scrawes>"]
 edition = "2021"
-default-run = "wessaudio-dsp"
+default-run = "boveya-audio"
 
 [lib]
-name = "wessaudio_dsp_lib"
+name = "boveya_audio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

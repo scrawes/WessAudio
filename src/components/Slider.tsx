@@ -38,7 +38,7 @@ export const Slider: React.FC<SliderProps> = ({
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      className="wess-slider"
+      className="boveya-slider"
     />
   </div>
 );

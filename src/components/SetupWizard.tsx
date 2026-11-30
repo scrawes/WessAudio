@@ -18,9 +18,9 @@ interface Props {
 }
 
 const STEPS = [
-  { icon: Mic, title: "Mikrofonunu seç" },
+  { icon: Mic, title: "Mikrofon" },
   { icon: Plug, title: "Sanal mikrofon" },
-  { icon: Rocket, title: "Discord / OBS" },
+  { icon: Rocket, title: "Kullanım" },
 ];
 
 export const SetupWizard: React.FC<Props> = (p) => {
@@ -40,11 +40,11 @@ export const SetupWizard: React.FC<Props> = (p) => {
   if (!p.open) return null;
 
   const install = async () => {
-    setBusy(true); setErr(""); setMsg("Sürücü indiriliyor. Windows izin isteyince Evet de, açılan pencerede Install Driver'a bas.");
+    setBusy(true); setErr(""); setMsg("Sürücü indiriliyor. Windows izin istediğinde Evet'i seçin, açılan pencerede Install Driver düğmesine basın.");
     try {
       await invoke<string>("install_virtual_mic");
       await p.onRefresh();
-      setMsg("Kurulum penceresi kapandı. Aşağıda durum yeşil olmazsa bilgisayarı yeniden başlat, sonra sihirbazı yine aç.");
+      setMsg("Kurulum penceresi kapandı. Durum güncellenmediyse bilgisayarı yeniden başlatın ve sihirbazı tekrar açın.");
     } catch (e) {
       setErr(String(e)); setMsg("");
     } finally { setBusy(false); }
@@ -76,21 +76,20 @@ export const SetupWizard: React.FC<Props> = (p) => {
         <div className="min-h-[210px] space-y-3 px-5 py-4 text-xs text-zinc-300">
           {step === 0 && (
             <>
-              <p>Konuşurken kullandığın gerçek mikrofonu seç. WessAudio bu sesi temizleyip işler.</p>
+              <p>İşlenecek giriş cihazını seçin. Boveya Audio bu cihazdan gelen sesi gerçek zamanlı işler.</p>
               <select value={p.input} onChange={(e) => p.onInput(e.target.value)}
                 className="w-full rounded-md border border-nardo-700 bg-nardo-950 px-2 py-2 text-xs text-zinc-100 outline-none focus:border-orange-500">
                 {realMics.map((d) => <option key={d.id} value={d.id}>{prettyDevice(d.name)}{d.isDefault ? "  (Windows varsayılanı)" : ""}</option>)}
               </select>
-              <p className="text-zinc-500">Sadece kulaklık EQ'sunu kullanacaksan bu adımı geçebilirsin.</p>
-            </>
+              </>
           )}
 
           {step === 1 && (
             <>
-              <p>Discord, OBS ve Zoom'un temizlenmiş sesi duyabilmesi için bilgisayarda sanal bir mikrofon olması gerekir. WessAudio sesi bu mikrofona gönderir.</p>
+              <p>Discord, OBS ve Zoom gibi uygulamaların işlenmiş sesi alabilmesi için sanal bir mikrofon cihazı gerekir. Boveya Audio çıkışı bu cihaza yönlendirir.</p>
               <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold ${vOut ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-amber-500/40 bg-amber-500/10 text-amber-200"}`}>
                 {vOut ? <Check className="h-4 w-4" /> : <Plug className="h-4 w-4" />}
-                {vOut ? "Sanal mikrofon kurulu ve hazır." : "Sanal mikrofon bulunamadı."}
+                {vOut ? "Sanal mikrofon kurulu." : "Sanal mikrofon bulunamadı."}
               </div>
               {!vOut && (
                 p.desktop ? (
@@ -99,35 +98,34 @@ export const SetupWizard: React.FC<Props> = (p) => {
                       className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-60">
                       {busy && <Loader2 className="h-4 w-4 animate-spin" />} Sanal mikrofonu kur
                     </button>
-                    <p className="text-[11px] text-zinc-500">Sürücü VB-Audio'nun resmi sitesinden indirilir. Yönetici izni ister, kurulum 1 dakika sürer.</p>
+                    <p className="text-[11px] text-zinc-500">Sürücü VB-Audio'nun resmi sitesinden indirilir. Kurulum yönetici izni gerektirir.</p>
                   </>
-                ) : <p className="text-zinc-500">Kurulum yalnızca masaüstü uygulamasında çalışır.</p>
+                ) : <p className="text-zinc-500">Bu işlem yalnızca masaüstü uygulamasında kullanılabilir.</p>
               )}
               {msg && <p className="text-[11px] text-sky-300">{msg}</p>}
               {err && <p className="text-[11px] text-red-300">{err}</p>}
-              {!vOut && <p className="text-[11px] text-zinc-500">Sadece kulaklık EQ'sunu kullanacaksan bu adımı geçebilirsin.</p>}
             </>
           )}
 
           {step === 2 && (
             <>
-              <p>Son olarak Discord veya OBS'te mikrofon olarak şunu seç:</p>
+              <p>Discord, OBS veya Zoom'da mikrofon olarak aşağıdaki cihazı seçin:</p>
               <div className="rounded-lg border border-nardo-700 bg-nardo-950 px-3 py-2 font-mono text-[12px] text-orange-300">
                 {vIn ? vIn.name : "CABLE Output (VB-Audio Virtual Cable)"}
               </div>
-              <p className="text-zinc-500">Uygulamada, Windows'ta ve Discord'da cihaz hep aynı adla görünür, listede bu adı seç.</p>
-              <p>Hazırsan motoru başlatalım. Pencereyi kapatsan da uygulama tepsiden çalışmaya devam eder.</p>
+              <p className="text-zinc-500">Cihaz, Windows ve diğer uygulamalarda aynı adla listelenir.</p>
+              <p>Kurulumu tamamlamak için Motoru başlat düğmesine basın. Pencere kapatıldığında uygulama sistem tepsisinde çalışmaya devam eder.</p>
             </>
           )}
         </div>
 
         <div className="flex items-center justify-between border-t border-nardo-700 px-5 py-3">
           <button onClick={step === 0 ? p.onClose : () => setStep(step - 1)} className="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white">
-            {step === 0 ? "Şimdi değil" : "Geri"}
+            {step === 0 ? "Daha sonra" : "Geri"}
           </button>
           {step < 2 ? (
             <button onClick={() => setStep(step + 1)} className="rounded-lg bg-orange-500 px-4 py-1.5 text-xs font-bold text-white">
-              {step === 1 && !vOut ? "Geç" : "İleri"}
+              {step === 1 && !vOut ? "Atla" : "İleri"}
             </button>
           ) : (
             <button onClick={finish} className="rounded-lg bg-orange-500 px-4 py-1.5 text-xs font-bold text-white">Motoru başlat</button>

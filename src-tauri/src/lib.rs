@@ -3,7 +3,7 @@ mod audio_io;
 mod dsp;
 
 use audio_io::{
-    enumerate_devices, start_duplex_engine, start_stereo_engine, ActiveStreams, DeviceListResponse,
+    enumerate_devices, start_duplex_engine, ActiveStreams, DeviceListResponse,
 };
 use dsp::{DspConfig, TelemetryData};
 use serde::{Deserialize, Serialize};
@@ -30,9 +30,6 @@ struct AppState {
     config: Arc<Mutex<DspConfig>>,
     telemetry: Arc<Mutex<TelemetryData>>,
     streams: Mutex<Option<ActiveStreams>>,
-    hp_config: Arc<Mutex<DspConfig>>,
-    hp_telemetry: Arc<Mutex<TelemetryData>>,
-    hp_streams: Mutex<Option<ActiveStreams>>,
     overlay: Mutex<(String, String, bool)>, // (stil, köşe, cpu göstergesi)
     usage: Arc<Mutex<(f32, f32)>>, // (cpu %, bellek MB) tüm uygulama süreçleri
 }
@@ -71,9 +68,9 @@ fn place_overlay(w: &tauri::WebviewWindow, style: &str, corner: &str, cpu: bool)
 
 fn config_file_path() -> PathBuf {
     let mut dir = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    dir.push("WessAudioDSP");
+    dir.push("BoveyaAudio");
     let _ = fs::create_dir_all(&dir);
-    dir.push("wessaudio_profiles.json");
+    dir.push("boveya_profiles.json");
     dir
 }
 
@@ -194,21 +191,6 @@ fn set_overlay(
     Ok(())
 }
 
-/// Windows Ses ayarlarını açar (varsayılan çıkış cihazını değiştirmek için).
-#[tauri::command]
-fn open_sound_settings() {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let _ = std::process::Command::new("cmd")
-            .args(["/C", "start", "", "ms-settings:sound"])
-            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-            .spawn();
-    }
-}
-
-/// Sanal mikrofon sürücüsünü (VB-Audio CABLE) resmi siteden indirip kurulum penceresini yönetici olarak açar.
-/// Sürücü paketlenmez: lisansı yeniden dağıtıma izin vermez, kullanıcının makinesinde indirilir.
 #[tauri::command]
 async fn install_virtual_mic() -> Result<String, String> {
     #[cfg(windows)]
@@ -217,7 +199,7 @@ async fn install_virtual_mic() -> Result<String, String> {
             use std::os::windows::process::CommandExt;
             let script = r#"
 $ErrorActionPreference='Stop'
-$d = Join-Path $env:TEMP 'wess-vcable'
+$d = Join-Path $env:TEMP 'boveya-vcable'
 if (Test-Path $d) { Remove-Item $d -Recurse -Force }
 New-Item -ItemType Directory $d | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -236,7 +218,7 @@ Start-Process $setup.FullName -Verb RunAs -Wait
                 Ok("Kurulum penceresi kapandı.".to_string())
             } else {
                 let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-                Err(if err.is_empty() { "Kurulum tamamlanamadı (yönetici izni verilmemiş olabilir).".into() } else { err })
+                Err(if err.is_empty() { "Kurulum tamamlanamadı. Yönetici izni verilmemiş olabilir.".into() } else { err })
             }
         })
         .await
@@ -295,53 +277,6 @@ fn spawn_usage_monitor(usage: Arc<Mutex<(f32, f32)>>) {
 }
 
 #[tauri::command]
-fn start_headphone_engine(
-    state: State<'_, AppState>,
-    source_id: String,
-    target_id: String,
-    config: DspConfig,
-) -> Result<(), String> {
-    if let Ok(mut active) = state.hp_streams.lock() {
-        *active = None;
-    }
-    if let Ok(mut cfg) = state.hp_config.lock() {
-        *cfg = config;
-    }
-    let streams = start_stereo_engine(
-        &source_id,
-        &target_id,
-        state.hp_config.clone(),
-        state.hp_telemetry.clone(),
-    )?;
-    if let Ok(mut active) = state.hp_streams.lock() {
-        *active = Some(streams);
-    }
-    Ok(())
-}
-
-#[tauri::command]
-fn stop_headphone_engine(state: State<'_, AppState>) {
-    if let Ok(mut active) = state.hp_streams.lock() {
-        *active = None;
-    }
-    if let Ok(mut t) = state.hp_telemetry.lock() {
-        *t = TelemetryData::default();
-    }
-}
-
-#[tauri::command]
-fn update_headphone_config(state: State<'_, AppState>, config: DspConfig) {
-    if let Ok(mut cfg) = state.hp_config.lock() {
-        *cfg = config;
-    }
-}
-
-#[tauri::command]
-fn get_headphone_telemetry(state: State<'_, AppState>) -> TelemetryData {
-    state.hp_telemetry.lock().map(|t| t.clone()).unwrap_or_default()
-}
-
-#[tauri::command]
 fn get_telemetry(state: State<'_, AppState>) -> TelemetryData {
     state
         .telemetry
@@ -372,9 +307,6 @@ pub fn run() {
         config: Arc::new(Mutex::new(DspConfig::default())),
         telemetry: Arc::new(Mutex::new(TelemetryData::default())),
         streams: Mutex::new(None),
-        hp_config: Arc::new(Mutex::new(DspConfig::default())),
-        hp_telemetry: Arc::new(Mutex::new(TelemetryData::default())),
-        hp_streams: Mutex::new(None),
         overlay: Mutex::new(("pill".into(), "tr".into(), false)),
         usage: Arc::new(Mutex::new((0.0, 0.0))),
     };
@@ -394,11 +326,11 @@ pub fn run() {
     builder
         .manage(state)
         .setup(|app| {
-            let show_i = MenuItem::with_id(app, "show", "WessAudio'yu Göster", true, None::<&str>)?;
+            let show_i = MenuItem::with_id(app, "show", "Boveya Audio'yu Göster", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Çıkış (Motoru Durdur)", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
             let mut tray = TrayIconBuilder::with_id("main-tray")
-                .tooltip("WessAudio DSP — arka planda çalışıyor")
+                .tooltip("Boveya Audio arka planda çalışıyor")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -438,7 +370,7 @@ pub fn run() {
                 "overlay",
                 WebviewUrl::App("index.html?overlay=1".into()),
             )
-            .title("WessAudio Overlay")
+            .title("Boveya Audio Overlay")
             .inner_size(ow, oh)
             .decorations(false)
             .transparent(true)
@@ -472,15 +404,10 @@ pub fn run() {
             get_status,
             set_overlay_visible,
             set_overlay,
-            open_sound_settings,
             install_virtual_mic,
-            start_headphone_engine,
-            stop_headphone_engine,
-            update_headphone_config,
-            get_headphone_telemetry,
             save_profiles,
             load_profiles,
         ])
         .run(tauri::generate_context!())
-        .expect("WessAudio DSP başlatılırken hata oluştu");
+        .expect("Boveya Audio başlatılırken hata oluştu");
 }

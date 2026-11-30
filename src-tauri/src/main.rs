@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    wessaudio_dsp_lib::run()
+    boveya_audio_lib::run()
 }

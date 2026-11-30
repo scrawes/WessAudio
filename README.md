@@ -1,88 +1,98 @@
 <div align="center">
 
-# **Wess**Audio DSP
+# Boveya Audio
 
-Gerçek zamanlı, düşük gecikmeli mikrofon ses işleme motoru.
-Discord, OBS, Zoom ve oyunlar için tek tıkla stüdyo kalitesinde mikrofon, yapay zeka gürültü engelleme ve kulaklık EQ'su (SoundHub).
+Mikrofon sesi için gerçek zamanlı işleme uygulaması.
+Yapay zekâ destekli gürültü engelleme, ekolayzer ve dinamik işleme araçlarını tek uygulamada sunar.
 
-[![İndir](https://img.shields.io/badge/⬇_Windows_için_İndir-.exe-f97316?style=for-the-badge)](https://github.com/scrawes/wessaudio/releases/latest)
+[Web sitesi](https://scrawes.github.io/WessAudio/) · [İndir](https://github.com/scrawes/WessAudio/releases/latest) · [Sürüm notları](CHANGELOG.md)
 
-![WessAudio DSP](docs/screenshots/02-motor-aktif.png)
-
-![Overlay stilleri](docs/screenshots/05-overlay-stilleri.png)
+![Boveya Audio](docs/screenshots/02-motor-aktif.png)
 
 </div>
 
-## Kurulum (3 adım)
+## Genel bakış
 
-1. Yukarıdaki **İndir** düğmesine tıkla → **Assets** altından `WessAudio.DSP_..._x64-setup.exe` dosyasını indir.
-2. Çift tıkla ve kur (yönetici izni gerekmez).
-3. **WessAudio DSP**'yi aç → **MOTORU BAŞLAT**.
+Boveya Audio, mikrofon girişini gerçek zamanlı işleyerek Discord, OBS, Zoom ve benzeri uygulamalara temiz ses iletir. Ses işleme tamamen yerel olarak yapılır; ses verisi bilgisayardan çıkmaz.
 
-> Windows "SmartScreen" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** de. Uygulama henüz imzalı değil.
-
-## Kulaklık sekmesi (SoundHub)
-
-Sistem sesini (oyun, müzik, film) yakalayıp EQ'dan geçirir ve seçtiğin kulaklığa verir. Kablolu, Bluetooth, USB fark etmez, Windows'ta çıkış olarak görünen her kulaklık seçilebilir.
-
-- Hazır ayarlar: Düz, Bas Güçlendir, Müzik (V), Oyun (Ayak Sesi), Film/Diyalog, Gece Modu, Vokal. Kendi profilini de kaydedebilirsin.
-- Ayarlar **kulaklığa özel** hatırlanır; kulaklığı değiştirince onun ayarı gelir.
-- Mikrofon ve kulaklık motorları aynı anda çalışır, sekmeler arası geçmek hiçbirini durdurmaz.
-- Sanal mikrofon gerekmez: Windows varsayılan çıkışı hoparlör/monitör olsun (sessize al), Kulaklık = bağlı kulaklığın (örn. QCY H3 Lite). Uygulama kulaklıkları otomatik tanır.
-- Kulaklık Windows varsayılanı olarak kalacaksa sanal mikrofon kullan (Kaynak = CABLE Input).
-
-## Discord / OBS'de kullanım
-
-1. İlk açılışta **Kurulum sihirbazı** çıkar: mikrofonunu seç, **Sanal mikrofonu kur** düğmesine bas (sürücü VB-Audio'nun resmi sitesinden indirilir, yönetici izni ister).
-2. WessAudio'da çıkış otomatik **CABLE Input** olarak seçilir.
-3. Discord/OBS'de mikrofon olarak **CABLE Output** seç (Windows cihazı bu adla gösterir).
-
-Sihirbazı istediğin zaman overlay menüsünden yeniden açabilirsin.
-
-Kulaklık yerine hoparlöre çıkış verme, yoksa geri besleme (yankı) olur.
+**Platform:** Windows 10 ve 11 (64 bit)
 
 ## Özellikler
 
-- **AI Gürültü Engelleme (RNNoise):** Sinir ağı konuşmayı gürültüden ayırır; klavye, fan, klima ve arka plan sesini keser. Güç ayarlı, ~10 ms gecikme, tamamen yerel (internet/bulut yok)
-- **Ses zinciri:** High-Pass → AI Gürültü Engelleme → Noise Gate → 5 bant EQ (shelf + peaking) → De-Esser → Kompresör (soft-knee) → Soft Limiter
-- **Overlay:** Köşede küçük, tıklanmayan durum göstergesi; 4 stil (Etiket, Nokta, Seviye, Detaylı) ve 4 köşe seçeneği
-- **Arka plan:** X'e basınca sistem tepsisine küçülür ve çalışmaya devam eder; tepsi simgesi → sağ tık → Çıkış
-- **Ortamı dinle (3/5 sn):** Sessiz ortamın seviyesini ölçüp Noise Gate eşiğini otomatik ayarlar
-- Overlay'e isteğe bağlı CPU göstergesi (uygulamanın gerçek işlem gücü)
-- Sessize alma düğmesi, ayarları hatırlama, açılınca motoru otomatik başlatma
-- **Kompakt arayüz:** 980×720 pencere, Temizlik / Dinamik / Ekolayzer sekmeleri
-- Hazır profiller: Yayın, Discord & Oyun, Erkek/Kalın Ses, Kadın/İnce Ses, Gürültülü Oda, Stüdyo Vokal, Bypass
-- Kendi profilini kaydet
-- Rust ile yazılmış ses motoru, sistem tepsisinde çalışır, hafif (~10 MB)
+| Özellik | Açıklama |
+|---|---|
+| Yapay zekâ gürültü engelleme | RNNoise sinir ağı ile klavye, fan ve arka plan gürültüsü bastırılır. Güç ayarlanabilir, ek gecikme yaklaşık 10 ms'dir. |
+| Ses işleme zinciri | High-Pass, AI gürültü engelleme, Noise Gate, 5 bantlı ekolayzer, De-Esser, kompresör ve soft limiter. |
+| Otomatik gürültü ölçümü | 3 veya 5 saniyelik ortam ölçümüyle Noise Gate eşiği otomatik ayarlanır. |
+| Profiller | Yayın, Discord ve oyun, erkek ve kadın ses, gürültülü oda, stüdyo vokal ve bypass profilleri hazırdır. Özel profil kaydedilebilir. |
+| Ekran göstergesi | Köşede küçük bir durum göstergesi. 4 stil, 4 köşe, isteğe bağlı işlemci kullanımı. |
+| Arka planda çalışma | Pencere kapatıldığında sistem tepsisine küçülür. Tepsi simgesinden çıkış yapılır. |
+| Kurulum sihirbazı | İlk açılışta mikrofon seçimi ve sanal mikrofon kurulumunu yönlendirir. |
 
-| Temizlik (AI gürültü engelleme) | Dinamik | Ekolayzer |
+## Kurulum
+
+1. [Releases](https://github.com/scrawes/WessAudio/releases/latest) sayfasından `Boveya Audio_..._x64-setup.exe` dosyasını indirin.
+2. Dosyayı çalıştırın ve kurulum sihirbazındaki adımları izleyin. Yönetici izni gerekmez.
+3. Boveya Audio'yu açın ve ilk açılışta görüntülenen kurulum sihirbazını tamamlayın.
+
+Uygulama henüz dijital olarak imzalanmamıştır. Windows SmartScreen uyarısı görüntülenirse **Ek bilgi** ve ardından **Yine de çalıştır** seçeneğini kullanın.
+
+## Discord, OBS ve Zoom ile kullanım
+
+Bu uygulamalar yalnızca Windows'ta tanımlı cihazlardan ses alabilir. Boveya Audio işlenmiş sesi sanal bir mikrofon cihazına gönderir.
+
+1. Kurulum sihirbazında **Sanal mikrofonu kur** düğmesini kullanın. Sürücü olarak VB-Audio Virtual Cable, üreticinin resmi sitesinden indirilir ve yönetici izniyle kurulur.
+2. Boveya Audio'da giriş olarak gerçek mikrofonunuzu, çıkış olarak **CABLE Input** cihazını seçin.
+3. Discord, OBS veya Zoom'da mikrofon olarak **CABLE Output** cihazını seçin.
+
+Sihirbaz, ekran göstergesi menüsündeki **Kurulum sihirbazını aç** seçeneğiyle yeniden açılabilir.
+
+## Arayüz
+
+| Temizlik | Dinamik | Ekolayzer |
 |---|---|---|
-| ![Temizlik](docs/screenshots/01-temizlik.png) | ![Dinamik](docs/screenshots/03-dinamik.png) | ![EQ](docs/screenshots/04-ekolayzer.png) |
+| ![Temizlik](docs/screenshots/01-temizlik.png) | ![Dinamik](docs/screenshots/03-dinamik.png) | ![Ekolayzer](docs/screenshots/04-ekolayzer.png) |
 
-![Kulaklık / SoundHub](docs/screenshots/07-kulaklik.png)
+| Ortam ölçümü | Kurulum sihirbazı |
+|---|---|
+| ![Ortam ölçümü](docs/screenshots/09-ortam-dinle.png) | ![Kurulum sihirbazı](docs/screenshots/11-kurulum-sihirbazi-1.png) |
 
-## Kaynaktan derleme
-
-Windows'ta `TEK-TIK-KUR.bat` dosyasına çift tıkla. Uygulama derlenir, masaüstüne kısayol konur ve açılır (Node.js ve Rust kurulu olmalı). Sorun olursa `kurulum-log.txt` dosyasına bak.
-
-Geliştirici komutları:
-
-```
-npm install
-npm run tauri dev
-npm run tauri build
-cd src-tauri && cargo test
-```
-
-## Yeni sürüm yayınlama (geliştirici için)
-
-```
-git tag v0.8.2
-git push origin v0.8.2
-```
-
-GitHub Actions Windows kurucusunu otomatik derler ve **Releases** sayfasına yükler.
+![Ekran göstergesi stilleri](docs/screenshots/05-overlay-stilleri.png)
 
 ## Gizlilik
 
-Tüm ses işleme bilgisayarında, Rust ile yerel olarak yapılır. Ses hiçbir yere gönderilmez; uygulama internet bağlantısı kullanmaz.
+Ses işleme bilgisayarınızda yapılır ve ses verisi dışarıya gönderilmez. Uygulama yalnızca sanal mikrofon sürücüsünü indirirken internet bağlantısı kullanır.
+
+## Geliştirme
+
+Gereksinimler: Node.js 20 veya üzeri, Rust (stable) ve Windows için Visual Studio C++ Build Tools.
+
+```
+npm install
+npm run tauri dev        # geliştirme modu
+npm run tauri build      # kurulum dosyası üretimi
+cd src-tauri && cargo test
+```
+
+Windows'ta kaynak koddan hızlı derleme için `KURULUM.bat` dosyası kullanılabilir. Betik gerekli araçları denetler, uygulamayı derler ve masaüstüne kısayol oluşturur. Hata durumunda ayrıntılar `kurulum-log.txt` dosyasına yazılır.
+
+### Proje yapısı
+
+| Dizin | İçerik |
+|---|---|
+| `src/` | Arayüz (React, TypeScript, Tailwind CSS) |
+| `src-tauri/src/dsp.rs` | Ses işleme zinciri |
+| `src-tauri/src/denoise.rs` | RNNoise tabanlı gürültü engelleme |
+| `src-tauri/src/audio_io.rs` | Cihaz listeleme ve ses akışları (cpal, WASAPI) |
+| `src-tauri/src/lib.rs` | Uygulama çekirdeği, sistem tepsisi ve ekran göstergesi |
+| `src-tauri/installer/` | Windows kurulum sihirbazı görselleri |
+| `docs/` | Web sitesi ve ekran görüntüleri |
+
+### Sürüm yayınlama
+
+Sürüm etiketi gönderildiğinde GitHub Actions kurulum dosyasını derler ve Releases sayfasına yükler.
+
+```
+git tag v0.8.3
+git push origin v0.8.3
+```

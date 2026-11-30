@@ -19,7 +19,7 @@ const STYLES: { id: OverlayStyle; name: string; preview: React.ReactNode }[] = [
   { id: "pill", name: "Etiket", preview: <><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><b className="text-[8px] text-emerald-400">AKTİF</b></> },
   { id: "dot", name: "Nokta", preview: <i className="h-2 w-2 rounded-full bg-emerald-400" /> },
   { id: "meter", name: "Seviye", preview: <><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><i className="h-1 w-8 rounded bg-orange-500" /></> },
-  { id: "full", name: "Detaylı", preview: <><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><b className="text-[8px] text-zinc-200">Wess</b><b className="text-[8px] text-emerald-400">AKTİF</b></> },
+  { id: "full", name: "Detaylı", preview: <><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><b className="text-[8px] text-zinc-200">Boveya</b><b className="text-[8px] text-emerald-400">AKTİF</b></> },
 ];
 const CORNERS: OverlayCorner[] = ["tl", "tr", "bl", "br"];
 
@@ -98,11 +98,11 @@ export const OverlayMenu: React.FC<Props> = (p) => {
           </div>
 
           <div className="border-t border-nardo-700 pt-2">
-            <button onClick={() => { setOpen(false); window.dispatchEvent(new Event("wess-open-setup")); }}
+            <button onClick={() => { setOpen(false); window.dispatchEvent(new Event("boveya-open-setup")); }}
               className="mb-1 w-full rounded-md border border-nardo-700 bg-nardo-950 py-1.5 text-xs font-semibold text-zinc-200 hover:border-orange-500">
               Kurulum sihirbazını aç
             </button>
-            {toggle(p.autoStart, p.onAutoStart, "Açılınca motoru otomatik başlat")}
+            {toggle(p.autoStart, p.onAutoStart, "Uygulama açıldığında motoru başlat")}
             <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">
               Pencereyi kapatınca uygulama sistem tepsisine küçülür ve çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıkla → Çıkış.
             </p>

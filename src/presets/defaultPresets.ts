@@ -34,7 +34,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "broadcast-pro",
     name: "Yayın & Podcast",
     tag: "YAYIN",
-    description: "Sıcak alt frekanslar, temiz orta ve kontrollü dinamik. Çoğu mikrofon için ideal başlangıç.",
+    description: "Dengeli ton, temiz orta bantlar ve kontrollü dinamik. Çoğu mikrofon için başlangıç ayarı.",
     config: base({
       bands: [
         band("b1", "Low", 100, 1.5, 0.7, "lowshelf"),
@@ -49,7 +49,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "gaming-comms",
     name: "Discord & Oyun",
     tag: "OYUN",
-    description: "Klavye/fan gürültüsünü kesen sıkı gate, yüksek anlaşılırlık, güçlü sıkıştırma.",
+    description: "Yüksek gürültü bastırma, sıkı gate ve güçlü kompresyon. Anlaşılırlık odaklıdır.",
     config: base({
       inputGainDb: 4,
       outputGainDb: 1.5,
@@ -71,7 +71,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "male-deep",
     name: "Erkek / Kalın Ses",
     tag: "ERKEK",
-    description: "Kalın sesin çamurluğunu temizler, netliği öne çıkarır. Cızırtı 5 kHz civarında kısılır.",
+    description: "Alt-orta bantlardaki boğukluğu azaltır, netliği artırır. De-esser 5 kHz civarında çalışır.",
     config: base({
       hpf: { enabled: true, cutoffHz: 90 },
       deEsser: { enabled: true, freqHz: 5000, thresholdDb: -32, maxReductionDb: 6 },
@@ -88,7 +88,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "female-bright",
     name: "Kadın / İnce Ses",
     tag: "KADIN",
-    description: "Tizleri yumuşatır, sıcaklık ekler. Cızırtı 7 kHz civarında kısılır.",
+    description: "Tiz bantları yumuşatır, sıcaklık ekler. De-esser 7 kHz civarında çalışır.",
     config: base({
       hpf: { enabled: true, cutoffHz: 100 },
       deEsser: { enabled: true, freqHz: 7000, thresholdDb: -33, maxReductionDb: 7 },
@@ -105,7 +105,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "noisy-room",
     name: "Gürültülü Oda",
     tag: "GÜRÜLTÜ",
-    description: "Fan, klima ve klavye için agresif gate + yüksek High-pass. Sesi biraz inceltir.",
+    description: "Fan, klima ve klavye gürültüsü için sıkı gate ve yüksek High-Pass. Ses biraz incelir.",
     config: base({
       inputGainDb: 5,
       hpf: { enabled: true, cutoffHz: 130 },
@@ -125,7 +125,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "studio-vocal",
     name: "Stüdyo Vokal",
     tag: "STÜDYO",
-    description: "Doğal dinamikleri koruyan hafif sıkıştırma ve parlak üst harmonikler.",
+    description: "Doğal dinamiği koruyan hafif kompresyon ve belirgin üst harmonikler.",
     config: base({
       inputGainDb: 2,
       outputGainDb: 0.5,
@@ -146,7 +146,7 @@ export const DEFAULT_PRESETS: DspPreset[] = [
     id: "raw-bypass",
     name: "Saf Sinyal (Bypass)",
     tag: "BYPASS",
-    description: "Tüm modülleri devre dışı bırakır, ham mikrofonu iletir.",
+    description: "Tüm modüller devre dışıdır. Mikrofon sinyali işlenmeden iletilir.",
     config: base({
       masterBypass: true,
       inputGainDb: 0,

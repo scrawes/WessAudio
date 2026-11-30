@@ -2,11 +2,9 @@ import React, { startTransition, useEffect, useMemo, useRef, useState } from "re
 import { invoke } from "@tauri-apps/api/core";
 import { Mic, Volume2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Slider } from "./components/Slider";
-import { HeadphonePanel } from "./components/HeadphonePanel";
 import { ProfileDialog } from "./components/ProfileDialog";
 import { SetupWizard } from "./components/SetupWizard";
 import { prettyDevice, isVirtualMicOut } from "./lib/deviceName";
-import { useHeadphone } from "./hooks/useHeadphone";
 import { DEFAULT_PRESETS } from "./presets/defaultPresets";
 import {
   DeviceListResponse,
@@ -25,7 +23,7 @@ import { EqVisualizer } from "./components/EqVisualizer";
 const isTauriEnv = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-const LS_KEY = "wess-settings-v2";
+const LS_KEY = "boveya-settings-v2";
 interface Saved {
   config?: DspConfig;
   presetId?: string;
@@ -36,7 +34,6 @@ interface Saved {
   overlayCorner?: OverlayCorner;
   overlayCpu?: boolean;
   autoStart?: boolean;
-  view?: "mic" | "hp";
 }
 const loadSaved = (): Saved => {
   try {
@@ -57,16 +54,15 @@ export default function App() {
   const [overlayCorner, setOverlayCorner] = useState<OverlayCorner>(SAVED.overlayCorner ?? "tr");
   const [overlayCpu, setOverlayCpu] = useState<boolean>(SAVED.overlayCpu ?? false);
   const [autoStart, setAutoStart] = useState<boolean>(SAVED.autoStart ?? false);
-  const [view, setView] = useState<"mic" | "hp">(SAVED.view ?? "mic");
-  const [dialog, setDialog] = useState<null | "mic" | "hp">(null);
-  const SETUP_KEY = "wess-setup-v1";
+  const [dialog, setDialog] = useState(false);
+  const SETUP_KEY = "boveya-setup-v1";
   const [wizard, setWizard] = useState<boolean>(() => {
     try { return isTauriEnv() && !localStorage.getItem(SETUP_KEY); } catch { return false; }
   });
   useEffect(() => {
     const open = () => setWizard(true);
-    window.addEventListener("wess-open-setup", open);
-    return () => window.removeEventListener("wess-open-setup", open);
+    window.addEventListener("boveya-open-setup", open);
+    return () => window.removeEventListener("boveya-open-setup", open);
   }, []);
   const closeWizard = () => {
     try { localStorage.setItem(SETUP_KEY, "1"); } catch { /* yoksay */ }
@@ -94,7 +90,6 @@ export default function App() {
     spectrum: new Array(32).fill(0.05),
   });
 
-  const hp = useHeadphone(devices);
   const simPhaseRef = useRef<number>(0);
 
   useEffect(() => {
@@ -169,11 +164,10 @@ export default function App() {
         overlayCorner,
         overlayCpu,
         autoStart,
-        view,
       };
       localStorage.setItem(LS_KEY, JSON.stringify(data));
     } catch {}
-  }, [config, activePresetId, selectedInput, selectedOutput, overlayOn, overlayStyle, overlayCorner, overlayCpu, autoStart, view]);
+  }, [config, activePresetId, selectedInput, selectedOutput, overlayOn, overlayStyle, overlayCorner, overlayCpu, autoStart]);
 
   useEffect(() => {
     const timer = setInterval(async () => {
@@ -304,7 +298,7 @@ export default function App() {
     if (!isRunning) {
       const ok = await handleToggleEngine();
       if (!ok) {
-        setCal({ active: false, progress: 0, msg: "Motor başlatılamadı, hata mesajına bak." });
+        setCal({ active: false, progress: 0, msg: "Ses motoru başlatılamadı. Ayrıntı için hata mesajını inceleyin." });
         return;
       }
       await new Promise((r) => setTimeout(r, 400));
@@ -322,7 +316,7 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 50));
     }
     if (samples.length < 5) {
-      setCal({ active: false, progress: 0, msg: "Ölçüm alınamadı." });
+      setCal({ active: false, progress: 0, msg: "Ölçüm alınamadı. Mikrofon girişini kontrol edin." });
       return;
     }
     // Ani sesleri (tık, öksürük) saymamak için %90'lık dilim; üstüne güvenlik payı
@@ -335,8 +329,8 @@ export default function App() {
       progress: 1,
       msg:
         noise > -25
-          ? `Ortam çok gürültülü (${noise.toFixed(0)} dB). Eşik ${thr} dB yapıldı ama önce gürültü kaynağını (fan, klavye) azaltmak daha iyi.`
-          : `Ortam seviyesi ${noise.toFixed(0)} dB ölçüldü → Gate eşiği ${thr} dB yapıldı.`,
+          ? `Ortam gürültüsü yüksek (${noise.toFixed(0)} dB). Gate eşiği ${thr} dB olarak ayarlandı. Daha iyi sonuç için gürültü kaynağını azaltmanız önerilir.`
+          : `Ortam seviyesi ${noise.toFixed(0)} dB ölçüldü. Gate eşiği ${thr} dB olarak ayarlandı.`,
     });
   };
 
@@ -351,7 +345,7 @@ export default function App() {
       await invoke("save_profiles", { profiles: customOnly }).catch((e) => setErrorMsg(`Profil kaydedilemedi: ${e}`));
     } else {
       try {
-        localStorage.setItem("wess-mic-custom", JSON.stringify(list.filter((p) => p.id.startsWith("custom-"))));
+        localStorage.setItem("boveya-mic-custom", JSON.stringify(list.filter((p) => p.id.startsWith("custom-"))));
       } catch {}
     }
   };
@@ -361,7 +355,7 @@ export default function App() {
       id: `custom-${Date.now()}`,
       name,
       tag: "ÖZEL",
-      description: "Kendi kaydettiğin DSP zinciri.",
+      description: "Kullanıcı tarafından kaydedilen ses işleme ayarı.",
       config: JSON.parse(JSON.stringify(config)),
     };
     const updated = [...presets, newPreset];
@@ -423,21 +417,21 @@ export default function App() {
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           {tab === "clean" && (
             <div className="grid grid-cols-3 gap-3">
-              <DspModuleCard title="AI Gürültü Engelleme" subtitle="Klavye, fan, klima, arka plan sesi" badge="RNNoise"
+              <DspModuleCard title="AI Gürültü Engelleme" subtitle="Klavye, fan ve arka plan gürültüsü" badge="RNNoise"
                 enabled={config.noise.enabled && !off} onToggle={() => set("noise", { enabled: !config.noise.enabled })}>
                 <Slider label="Güç" valueText={`%${Math.round(config.noise.strength * 100)}`} min={0} max={1} step={0.05} accent
                   disabled={!config.noise.enabled || off} value={config.noise.strength} onChange={(v) => set("noise", { strength: v })} />
-                <p className="text-[11px] leading-relaxed text-zinc-500">Sinir ağı konuşmayı gürültüden ayırır. +10 ms gecikme. Çok gürültülü ortamda %100.</p>
+                <p className="text-[11px] leading-relaxed text-zinc-500">Sinir ağı konuşmayı gürültüden ayırır. Yaklaşık 10 ms ek gecikme ekler. Gürültülü ortamlarda %100 önerilir.</p>
               </DspModuleCard>
 
-              <DspModuleCard title="High-Pass" subtitle="Uğultu ve masa titreşimi" badge="12 dB/oct"
+              <DspModuleCard title="High-Pass" subtitle="Düşük frekanslı uğultu ve titreşim" badge="12 dB/oct"
                 enabled={config.hpf.enabled && !off} onToggle={() => set("hpf", { enabled: !config.hpf.enabled })}>
                 <Slider label="Kesim" valueText={`${config.hpf.cutoffHz} Hz`} min={20} max={250} step={5} accent
                   disabled={!config.hpf.enabled || off} value={config.hpf.cutoffHz} onChange={(v) => set("hpf", { cutoffHz: v })} />
                 <p className="text-[11px] leading-relaxed text-zinc-500">80–110 Hz: sese dokunmadan klima ve klavye titreşimini keser.</p>
               </DspModuleCard>
 
-              <DspModuleCard title="Noise Gate" subtitle="Konuşma arası sessizlik" badge="Histerezis"
+              <DspModuleCard title="Noise Gate" subtitle="Konuşma aralarında girişi kapatır" badge="Histerezis"
                 enabled={config.gate.enabled && !off} onToggle={() => set("gate", { enabled: !config.gate.enabled })}>
                 <Slider label="Eşik" valueText={`${config.gate.thresholdDb} dB`} min={-70} max={-15} step={1} accent
                   disabled={!config.gate.enabled || off} value={config.gate.thresholdDb} onChange={(v) => set("gate", { thresholdDb: v })} />
@@ -473,7 +467,7 @@ export default function App() {
                 </div>
               </DspModuleCard>
 
-              <DspModuleCard title="De-Esser" subtitle="S ve Ş cızırtısını yumuşatır" badge="Split-band"
+              <DspModuleCard title="De-Esser" subtitle="S ve Ş seslerindeki keskinliği azaltır" badge="Split-band"
                 enabled={config.deEsser.enabled && !off} onToggle={() => set("deEsser", { enabled: !config.deEsser.enabled })}>
                 <Slider label="Frekans (erkek 5k · kadın 7k)" valueText={`${(config.deEsser.freqHz / 1000).toFixed(1)} kHz`} min={3000} max={10000} step={100} accent
                   disabled={!config.deEsser.enabled || off} value={config.deEsser.freqHz} onChange={(v) => set("deEsser", { freqHz: v })} />
@@ -489,7 +483,7 @@ export default function App() {
 
           {tab === "dynamics" && (
             <div className="grid grid-cols-2 gap-3">
-              <DspModuleCard title="Kompresör" subtitle="Seviye dengesi ve dolgunluk" badge={`${config.compressor.ratio.toFixed(1)}:1`}
+              <DspModuleCard title="Kompresör" subtitle="Ses seviyesini dengeler" badge={`${config.compressor.ratio.toFixed(1)}:1`}
                 enabled={config.compressor.enabled && !off} onToggle={() => set("compressor", { enabled: !config.compressor.enabled })}>
                 <div className="grid grid-cols-2 gap-3">
                   <Slider label="Threshold" valueText={`${config.compressor.thresholdDb} dB`} min={-40} max={-4} step={1} accent
@@ -505,20 +499,20 @@ export default function App() {
                   disabled={!config.compressor.enabled || off} value={config.compressor.makeupDb} onChange={(v) => set("compressor", { makeupDb: v })} />
               </DspModuleCard>
 
-              <DspModuleCard title="Soft Limiter" subtitle="Bağırma ve patlamalara karşı tavan" badge="Soft-clip"
+              <DspModuleCard title="Soft Limiter" subtitle="Ani yüksek seviyelere karşı üst sınır" badge="Soft-clip"
                 enabled={config.limiter.enabled && !off} onToggle={() => set("limiter", { enabled: !config.limiter.enabled })}>
                 <Slider label="Tavan (Ceiling)" valueText={`${config.limiter.ceilingDb.toFixed(1)} dBFS`} min={-6} max={0} step={0.1} accent
                   disabled={!config.limiter.enabled || off} value={config.limiter.ceilingDb} onChange={(v) => set("limiter", { ceilingDb: v })} />
                 <div className="flex items-start gap-2 rounded-lg bg-nardo-950/70 p-2.5 text-[11px] text-zinc-400">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
-                  <span>Tavana yaklaşırken sesi yumuşakça sıkıştırır; sert kırpma (cızırtı) oluşmaz.</span>
+                  <span>Üst sınıra yaklaşan sinyali kademeli olarak sınırlar; sert kırpma oluşmaz.</span>
                 </div>
               </DspModuleCard>
             </div>
           )}
 
           {tab === "eq" && (
-            <DspModuleCard title="Parametrik Equalizer (5 Bant)" subtitle="Ses tonu ve frekans dengesi" badge="Biquad"
+            <DspModuleCard title="Parametrik Ekolayzer (5 Bant)" subtitle="Ton ve frekans dengesi" badge="Biquad"
               enabled={config.eq.enabled && !off} onToggle={() => set("eq", { enabled: !config.eq.enabled })}>
               <EqVisualizer bands={config.eq.bands} enabled={config.eq.enabled && !off} />
               <div className="grid grid-cols-5 gap-2.5">
@@ -531,7 +525,7 @@ export default function App() {
                       </span>
                     </div>
                     <div className="text-center font-mono text-xs font-bold text-orange-400">{fmt(b.gainDb)} dB</div>
-                    <input type="range" min={-12} max={12} step={0.5} className="wess-slider"
+                    <input type="range" min={-12} max={12} step={0.5} className="boveya-slider"
                       disabled={!config.eq.enabled || off} value={b.gainDb}
                       onChange={(e) => updateBandGain(b.id, parseFloat(e.target.value))} />
                   </div>
@@ -548,9 +542,6 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-nardo-950 text-zinc-100">
       <Header
-        view={view}
-        onView={setView}
-        hpRunning={hp.running}
         isRunning={isRunning}
         masterBypass={config.masterBypass}
         presets={presets}
@@ -572,7 +563,7 @@ export default function App() {
         onToggleEngine={handleToggleEngine}
         onToggleBypass={() => setConfig((prev) => ({ ...prev, masterBypass: !prev.masterBypass }))}
         onSelectPreset={handleSelectPreset}
-        onSaveCustomPreset={() => setDialog("mic")}
+        onSaveCustomPreset={() => setDialog(true)}
         onReset={() => handleSelectPreset(DEFAULT_PRESETS[0])}
       />
 
@@ -589,22 +580,19 @@ export default function App() {
         onClose={closeWizard}
       />
       <ProfileDialog
-        open={dialog !== null}
-        title={dialog === "hp" ? "Kulaklık profilini kaydet" : "Mikrofon profilini kaydet"}
-        defaultName={dialog === "hp" ? "Kulaklık Profilim" : "Özel Profilim"}
-        activeCustomName={dialog === "hp" ? hp.activeCustom?.name : activeCustomMic?.name}
-        onSaveNew={(n) => (dialog === "hp" ? hp.saveNew(n) : saveNewPreset(n))}
-        onUpdate={() => (dialog === "hp" ? hp.updateCurrent() : updatePreset())}
-        onDelete={() => (dialog === "hp" ? hp.deleteCurrent() : deletePreset())}
-        onClose={() => setDialog(null)}
+        open={dialog}
+        title="Profili kaydet"
+        defaultName="Özel Profilim"
+        activeCustomName={activeCustomMic?.name}
+        onSaveNew={saveNewPreset}
+        onUpdate={updatePreset}
+        onDelete={deletePreset}
+        onClose={() => setDialog(false)}
       />
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-<div key={view} className="view-enter flex min-h-0 flex-1 flex-col gap-3">
-        {view === "hp" && (
-          <HeadphonePanel hp={hp} devices={devices} onRefresh={refreshDevices} onSave={() => setDialog("hp")} />
-        )}
-        {view === "mic" && errorMsg && (
+<div className="flex min-h-0 flex-1 flex-col gap-3">
+        {errorMsg && (
           <div className="flex items-start gap-2.5 rounded-lg border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span className="flex-1">{errorMsg}</span>
@@ -614,7 +602,7 @@ export default function App() {
           </div>
         )}
 
-        {view === "mic" && (<>
+        <>
         <div className="grid shrink-0 grid-cols-12 gap-3">
           <div className="col-span-5 space-y-2.5 rounded-xl border border-nardo-700 bg-nardo-900/90 p-3">
             <div className="grid grid-cols-2 gap-2.5">
@@ -634,7 +622,7 @@ export default function App() {
               </div>
               <div className="space-y-1">
                 <label className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Mikrofon / CABLE)
+                  <Volume2 className="h-3 w-3 text-orange-400" /> Çıkış (Sanal Mikrofon)
                 </label>
                 <select
                   value={selectedOutput}
@@ -682,7 +670,7 @@ export default function App() {
         </div>
 
         {tabContent}
-        </>)}
+        </>
 </div>
       </main>
     </div>

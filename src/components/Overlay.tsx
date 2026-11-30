@@ -84,7 +84,7 @@ export const Overlay: React.FC = () => {
       <div style={w} className={`${shell} gap-1.5 px-2.5`}>
         {Dot}
         <span className="select-none text-[10px] font-semibold text-zinc-100">
-          Wess<span className="font-normal text-zinc-400">Audio</span>
+          Boveya<span className="font-normal text-zinc-400">Audio</span>
         </span>
         <span className={`select-none text-[9px] font-bold ${textCls}`}>{label}</span>
         <div className="ml-auto h-1 w-6 overflow-hidden rounded-full bg-zinc-700">
