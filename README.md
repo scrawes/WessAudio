@@ -22,7 +22,7 @@ Boveya Audio, mikrofon girişini gerçek zamanlı işleyerek Discord, OBS, Zoom 
 | Özellik | Açıklama |
 |---|---|
 | Yapay zekâ gürültü engelleme | RNNoise sinir ağı ile klavye, fan ve arka plan gürültüsü bastırılır. Güç ayarlanabilir, ek gecikme yaklaşık 10 ms'dir. |
-| Ses işleme zinciri | High-Pass, AI gürültü engelleme, Noise Gate, 5 bantlı ekolayzer, De-Esser, kompresör ve soft limiter. |
+| Ses işleme zinciri | AI gürültü engelleme, High-Pass, Noise Gate, 5 bantlı ekolayzer, De-Esser, kompresör ve soft limiter. |
 | Otomatik gürültü ölçümü | 3 veya 5 saniyelik ortam ölçümüyle Noise Gate eşiği otomatik ayarlanır. |
 | Profiller | Yayın, Discord ve oyun, erkek ve kadın ses, gürültülü oda, stüdyo vokal ve bypass profilleri hazırdır. Özel profil kaydedilebilir. |
 | Ekran göstergesi | Köşede küçük bir durum göstergesi. 4 stil, 4 köşe, isteğe bağlı işlemci kullanımı. |
