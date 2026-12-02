@@ -5,7 +5,7 @@
   "description": "Boveya Audio — gerçek zamanlı mikrofon ses işleme uygulaması",
   "repository": {
     "type": "git",
-    "url": "https://github.com/scrawes/wessaudio.git"
+    "url": "https://github.com/scrawes/BoveyaAudio.git"
   },
   "type": "module",
   "scripts": {

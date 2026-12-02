@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boveya Audio Kullanım Kılavuzu</title>
+<meta name="description" content="Boveya Audio kullanım kılavuzu: kurulum, arayüz, ses işleme modülleri, profiller, sanal mikrofon, ekran göstergesi ve sorun giderme.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-btn" id="menuBtn" aria-label="Menüyü aç veya kapat">Menü</button>
+    <a class="brand" href="index.html" aria-label="Boveya Audio"><span style="display:block"><b>Boveya</b><span>AUDIO</span></span><em>Kullanım kılavuzu</em></a>
+  </div>
+  <div class="top-r">
+    <a class="btn ghost" href="index.html">Ana sayfa</a>
+    <a class="btn" href="https://github.com/scrawes/BoveyaAudio/releases/latest">İndir</a>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="Kılavuz içindekiler">
+  <h2>Başlarken</h2>
+  <ul>
+    <li><a href="#giris">Giriş</a></li>
+    <li><a href="#gereksinimler">Sistem gereksinimleri</a></li>
+    <li><a href="#kurulum">Kurulum</a></li>
+    <li><a href="#ilk-acilis">İlk açılış sihirbazı</a></li>
+  </ul>
+  <h2>Kullanım</h2>
+  <ul>
+    <li><a href="#arayuz">Arayüze genel bakış</a></li>
+    <li><a href="#sanal-mikrofon">Sanal mikrofon</a></li>
+    <li><a href="#uygulamalar">Discord, OBS ve Zoom</a></li>
+    <li><a href="#profiller">Profiller</a></li>
+    <li><a href="#ekran-gostergesi">Ekran göstergesi</a></li>
+    <li><a href="#tepsi">Sistem tepsisi</a></li>
+  </ul>
+  <h2>Ses işleme modülleri</h2>
+  <ul>
+    <li><a href="#zincir">İşleme zinciri</a></li>
+    <li><a href="#kazanc">Pre-Amp ve Master Out</a></li>
+    <li><a href="#ai">Yapay zekâ gürültü engelleme</a></li>
+    <li><a href="#hpf">High-Pass filtre</a></li>
+    <li><a href="#gate">Noise Gate</a></li>
+    <li><a href="#eq">Ekolayzer</a></li>
+    <li><a href="#deesser">De-Esser</a></li>
+    <li><a href="#kompresor">Kompresör</a></li>
+    <li><a href="#limiter">Soft Limiter</a></li>
+  </ul>
+  <h2>Referans</h2>
+  <ul>
+    <li><a href="#sorun">Sorun giderme</a></li>
+    <li><a href="#teknik">Teknik bilgiler</a></li>
+    <li><a href="#sss">Sık sorulan sorular</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+<article class="doc">
+
+<h1>Boveya Audio Kullanım Kılavuzu</h1>
+<p class="lead">Boveya Audio, mikrofon sesini gerçek zamanlı işleyen bir Windows uygulamasıdır. Bu kılavuz uygulamanın ne yaptığını, her modülün ses üzerindeki etkisini ve hangi durumda hangi ayarın kullanılacağını açıklar.</p>
+
+<!-- ============ BAŞLARKEN ============ -->
+<section id="giris">
+  <h2>Giriş</h2>
+  <p>Mikrofon sesi, oda akustiği, bilgisayar fanı, klavye sesi ve mikrofonun kendi karakteri nedeniyle çoğu zaman ham halde yayın veya görüşme için uygun olmaz. Boveya Audio, mikrofon girişini bir dizi ses işleme modülünden geçirerek gürültüyü azaltır, ton dengesini düzeltir ve ses seviyesini sabit tutar. İşlenmiş ses, Discord, OBS, Zoom ve benzeri uygulamalara sanal bir mikrofon aracılığıyla iletilir.</p>
+
+  <div class="flow" role="img" aria-label="Ses akışı: mikrofon, Boveya Audio, sanal mikrofon, Discord OBS Zoom">
+    <svg viewBox="0 0 760 120" width="760" height="120" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8 z" fill="#71717a"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="4" y="30" width="150" height="60" rx="10" fill="#f6f6f7" stroke="#d4d4d8"/><text x="79" y="57" fill="#18181b" font-weight="600">Mikrofon</text><text x="79" y="76" fill="#52525b" font-size="12">Ham giriş</text>
+        <rect x="204" y="30" width="170" height="60" rx="10" fill="#111214"/><text x="289" y="57" fill="#fff" font-weight="600">Boveya Audio</text><text x="289" y="76" fill="#a1a1aa" font-size="12">İşleme zinciri</text>
+        <rect x="424" y="30" width="150" height="60" rx="10" fill="#f6f6f7" stroke="#d4d4d8"/><text x="499" y="57" fill="#18181b" font-weight="600">Sanal mikrofon</text><text x="499" y="76" fill="#52525b" font-size="12">CABLE</text>
+        <rect x="624" y="30" width="132" height="60" rx="10" fill="#f6f6f7" stroke="#d4d4d8"/><text x="690" y="57" fill="#18181b" font-weight="600">Uygulamalar</text><text x="690" y="76" fill="#52525b" font-size="12">Discord, OBS, Zoom</text>
+      </g>
+      <g stroke="#71717a" stroke-width="2" marker-end="url(#ar)"><line x1="158" y1="60" x2="198" y2="60"/><line x1="378" y1="60" x2="418" y2="60"/><line x1="578" y1="60" x2="618" y2="60"/></g>
+    </svg>
+  </div>
+
+  <h3>Başlıca özellikler</h3>
+  <ul>
+    <li><strong>Yapay zekâ gürültü engelleme:</strong> Sinir ağı tabanlı model, konuşmayı diğer seslerden ayırır ve gürültüyü bastırır.</li>
+    <li><strong>Tam işleme zinciri:</strong> yapay zekâ gürültü engelleme, High-Pass filtre, Noise Gate, 5 bantlı ekolayzer, De-Esser, kompresör ve soft limiter.</li>
+    <li><strong>Otomatik ortam ölçümü:</strong> Noise Gate eşiği, kısa bir ortam ölçümüyle otomatik belirlenebilir.</li>
+    <li><strong>Hazır ve özel profiller:</strong> Yaygın kullanım durumları için hazır ayarlar bulunur; kendi ayarlarınız kaydedilebilir.</li>
+    <li><strong>Ekran göstergesi:</strong> Motorun durumunu ekranın köşesinde küçük bir göstergeyle izlemeyi sağlar.</li>
+    <li><strong>Yerel işleme:</strong> Ses bilgisayardan çıkmaz.</li>
+  </ul>
+</section>
+
+<section id="gereksinimler">
+  <h2>Sistem gereksinimleri</h2>
+  <dl class="facts">
+    <div><dt>İşletim sistemi</dt><dd>Windows 10 veya 11 (64 bit)</dd></div>
+    <div><dt>Ses cihazı</dt><dd>Windows'ta tanımlı bir mikrofon</dd></div>
+    <div><dt>Disk alanı</dt><dd>Yaklaşık 30 MB</dd></div>
+    <div><dt>Ek bileşen</dt><dd>Sanal mikrofon sürücüsü (isteğe bağlı)</dd></div>
+  </dl>
+  <p>Uygulama arayüzü için Microsoft Edge WebView2 bileşeni gerekir. Windows 11'de hazır gelir. Gerekli olduğu durumlarda kurulum sırasında indirilir.</p>
+</section>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p>Kurulum dosyası GitHub üzerindeki <a href="https://github.com/scrawes/BoveyaAudio/releases/latest">Sürümler</a> sayfasında yayınlanır. Dosya adı <code>Boveya Audio_&lt;sürüm&gt;_x64-setup.exe</code> biçimindedir.</p>
+  <ol class="steps">
+    <li><strong>İndirme.</strong> Sürümler sayfasındaki en son sürümün <em>Assets</em> bölümünden kurulum dosyası indirilir.</li>
+    <li><strong>Kurulum sihirbazı.</strong> Dosya çalıştırıldığında Boveya Audio kurulum sihirbazı açılır. Dil, Windows diline göre Türkçe veya İngilizce olarak seçilir. Kurulum yalnızca geçerli kullanıcı için yapılır ve yönetici izni gerektirmez.</li>
+    <li><strong>Tamamlama.</strong> Sihirbazın son adımında uygulamanın hemen açılması seçilebilir. Başlat menüsünde "Boveya Audio" klasörü oluşturulur.</li>
+  </ol>
+  <div class="note"><strong>SmartScreen uyarısı</strong><p>Uygulama henüz dijital olarak imzalanmamıştır. Windows SmartScreen bilinmeyen yayıncı uyarısı gösterebilir. Bu durumda <em>Ek bilgi</em> ve ardından <em>Yine de çalıştır</em> seçeneği kullanılır.</p></div>
+  <h3>Kaynak koddan derleme</h3>
+  <p>Depodaki <code>KURULUM.bat</code> dosyası, gerekli araçları (Visual Studio C++ Build Tools, Node.js, Rust) denetler, uygulamayı derler ve masaüstüne kısayol oluşturur. Ayrıntılı kayıt <code>kurulum-log.txt</code> dosyasına yazılır.</p>
+</section>
+
+<section id="ilk-acilis">
+  <h2>İlk açılış sihirbazı</h2>
+  <p>Uygulama ilk açıldığında üç adımlı bir kurulum sihirbazı görüntülenir. Sihirbaz daha sonra, ekran göstergesi menüsündeki <em>Kurulum sihirbazını aç</em> seçeneğiyle yeniden açılabilir.</p>
+  <figure>
+    <div class="shot"><img src="screenshots/11-kurulum-sihirbazi-1.png" width="980" height="720" alt="Kurulum sihirbazı, sanal mikrofon adımı" loading="lazy"></div>
+    <figcaption>Kurulum sihirbazı, ikinci adım: sanal mikrofon durumu.</figcaption>
+  </figure>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Adım</th><th>Amaç</th></tr></thead><tbody>
+    <tr><td>1. Mikrofon</td><td>İşlenecek giriş cihazı seçilir. Liste, Windows'ta tanımlı mikrofonları gösterir; varsayılan cihaz işaretlidir.</td></tr>
+    <tr><td>2. Sanal mikrofon</td><td>Sanal mikrofon sürücüsünün kurulu olup olmadığı gösterilir. Kurulu değilse tek düğmeyle indirilip kurulabilir.</td></tr>
+    <tr><td>3. Kullanım</td><td>Discord, OBS veya Zoom'da seçilecek cihaz adı gösterilir ve motor başlatılır.</td></tr>
+  </tbody></table></div>
+  <p>Yalnızca ham mikrofon girişini denemek veya sanal mikrofona gerek olmayan bir senaryoda çalışmak isteyen kullanıcılar ikinci adımı atlayabilir.</p>
+</section>
+
+<!-- ============ KULLANIM ============ -->
+<section id="arayuz">
+  <h2>Arayüze genel bakış</h2>
+  <figure>
+    <div class="shot"><img src="screenshots/02-motor-aktif.png" width="980" height="720" alt="Boveya Audio ana ekranı" loading="lazy"></div>
+    <figcaption>Ana ekran: giriş ve çıkış seçimi, sinyal paneli ve ayar sekmeleri.</figcaption>
+  </figure>
+
+  <h3>Üst çubuk</h3>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Öğe</th><th>İşlev</th></tr></thead><tbody>
+    <tr><td>Profil listesi</td><td>Hazır ve kayıtlı profiller arasında geçiş yapar. Profil seçildiğinde tüm modül ayarları değişir.</td></tr>
+    <tr><td>Kaydet</td><td>Geçerli ayarları yeni bir profil olarak kaydeder veya seçili özel profili günceller.</td></tr>
+    <tr><td>Sıfırla</td><td>Ayarları varsayılan profile döndürür.</td></tr>
+    <tr><td>Sustur</td><td>Mikrofonu işleme zincirinin çıkışında susturur. Motor çalışmaya devam eder; yalnızca çıkışa ses verilmez.</td></tr>
+    <tr><td>Ekran göstergesi</td><td>Ekran göstergesi ayarlarını, kurulum sihirbazını ve motorun otomatik başlatılmasını içeren menüyü açar.</td></tr>
+    <tr><td>Bypass</td><td>Tüm modülleri devre dışı bırakır ve mikrofon sinyalini işlenmeden iletir. İşlenmiş ve ham sesi karşılaştırmak için kullanılır.</td></tr>
+    <tr><td>Motor</td><td>Ses işleme motorunu başlatır veya durdurur. Düğme, motor çalışırken <em>MOTOR AKTİF</em> olarak görünür.</td></tr>
+  </tbody></table></div>
+  <p>Üst çubukta ayrıca motorun işlemci yükü ve toplam gecikmesi gösterilir. Gecikme değeri, gürültü engelleme açıkken yaklaşık 10 ms artar.</p>
+
+  <h3>Giriş ve çıkış cihazları</h3>
+  <p><strong>Giriş (Mikrofon)</strong> işlenecek sesin kaynağıdır. <strong>Çıkış (Sanal Mikrofon)</strong> işlenmiş sesin gönderildiği cihazdır; Discord, OBS ve Zoom bu cihazı mikrofon olarak kullanır. Motor çalışırken cihaz değiştirilirse ses akışı otomatik olarak yeniden bağlanır.</p>
+  <p>Cihaz adları Windows'ta görüntülendiği şekliyle listelenir. Aynı cihazı diğer uygulamalarda seçerken aynı ad kullanılır.</p>
+
+  <h3>Sinyal paneli</h3>
+  <ul>
+    <li><strong>Spektrum:</strong> Çıkış sinyalinin 32 bantlı frekans dağılımını gösterir.</li>
+    <li><strong>Input:</strong> Pre-Amp sonrası giriş seviyesi (dB).</li>
+    <li><strong>Gain Red.:</strong> Kompresörün o anda uyguladığı seviye düşürme miktarı (dB).</li>
+    <li><strong>Output:</strong> Çıkış seviyesi (dB).</li>
+    <li><strong>Gate durumu:</strong> Noise Gate'in açık veya kapalı olduğunu belirtir.</li>
+  </ul>
+
+  <h3>Ayar sekmeleri</h3>
+  <p>Modül ayarları üç sekmede toplanır: <strong>Temizlik</strong> (gürültü engelleme, High-Pass, Noise Gate, De-Esser), <strong>Dinamik</strong> (kompresör, limiter) ve <strong>Ekolayzer</strong>. Motor çalışırken sekmeler arasında geçiş yapmak sesi etkilemez; ayar değişiklikleri anında uygulanır.</p>
+  <p>Ayarlar otomatik olarak kaydedilir ve uygulama yeniden açıldığında geri yüklenir.</p>
+</section>
+
+<section id="sanal-mikrofon">
+  <h2>Sanal mikrofon</h2>
+  <p>Discord, OBS ve Zoom gibi uygulamalar, yalnızca Windows'ta tanımlı ses cihazlarından ses alabilir. Boveya Audio'nun işlediği sesin bu uygulamalara ulaşması için işlenmiş sesin bir sanal cihaza yazılması ve uygulamalarda o cihazın mikrofon olarak seçilmesi gerekir.</p>
+  <p>Bu amaçla <strong>VB-Audio Virtual Cable</strong> sürücüsü kullanılır. Sürücü iki cihaz oluşturur:</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Cihaz</th><th>Yönü</th><th>Nerede seçilir</th></tr></thead><tbody>
+    <tr><td>CABLE Input</td><td>Oynatma (çıkış) cihazı</td><td>Boveya Audio'da çıkış olarak</td></tr>
+    <tr><td>CABLE Output</td><td>Kayıt (giriş) cihazı</td><td>Discord, OBS, Zoom'da mikrofon olarak</td></tr>
+  </tbody></table></div>
+  <p>Boveya Audio'nun çıkışına gönderilen ses, <em>CABLE Input</em> cihazına yazılır ve <em>CABLE Output</em> cihazından mikrofon girişi olarak okunur.</p>
+
+  <h3>Kurulum</h3>
+  <p>Sürücü, kurulum sihirbazındaki <em>Sanal mikrofonu kur</em> düğmesiyle kurulabilir. Uygulama, sürücü paketini VB-Audio'nun resmi sitesinden indirir ve kurulum penceresini yönetici izniyle açar. Açılan pencerede <em>Install Driver</em> düğmesi seçilir. Kurulum sonrasında Windows'un cihazı tanıması için bilgisayarın yeniden başlatılması gerekebilir.</p>
+  <div class="note"><strong>Sürücü hakkında</strong><p>Sürücü VB-Audio Software tarafından geliştirilir ve lisansı yeniden dağıtıma izin vermediği için uygulamayla birlikte paketlenmez; her kurulumda üreticinin sitesinden indirilir. Cihaz adları sürücünün kendi adlarıdır ve Windows'ta bu adlarla görünür.</p></div>
+</section>
+
+<section id="uygulamalar">
+  <h2>Discord, OBS ve Zoom</h2>
+  <p>Boveya Audio çalışırken ve çıkış olarak <em>CABLE Input</em> seçiliyken, görüşme ve yayın uygulamalarında mikrofon olarak <em>CABLE Output</em> seçilir.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Uygulama</th><th>Ayar yeri</th><th>Notlar</th></tr></thead><tbody>
+    <tr><td>Discord</td><td>Kullanıcı Ayarları › Ses ve Görüntü › Giriş Aygıtı</td><td>Discord'un kendi gürültü bastırma (Krisp) ve otomatik kazanç seçeneklerinin kapatılması, işlemenin iki kez uygulanmasını önler.</td></tr>
+    <tr><td>OBS Studio</td><td>Sahneler › Ses Mikseri › Dişli simgesi › Gelişmiş Ses Özellikleri veya Ayarlar › Ses › Mikrofon Sesi</td><td>OBS'de "Mic/Aux" kaynağı <em>CABLE Output</em> olarak seçilir. OBS içindeki gürültü filtresi gerekmez.</td></tr>
+    <tr><td>Zoom ve Microsoft Teams</td><td>Ayarlar › Ses › Mikrofon</td><td>Uygulamanın kendi ses işleme seçenekleri devre dışı bırakılırsa en tutarlı sonuç alınır.</td></tr>
+    <tr><td>Oyunlar</td><td>Oyunun ses ayarları › Giriş cihazı</td><td>Oyun içi ses sohbetinde de <em>CABLE Output</em> kullanılabilir.</td></tr>
+  </tbody></table></div>
+  <div class="warn"><strong>Geri besleme (yankı)</strong><p>Çıkış cihazı olarak hoparlör seçilirse mikrofon kendi sesini yeniden alır ve yankı oluşur. Çıkış her zaman sanal mikrofon cihazı olmalıdır.</p></div>
+</section>
+
+<section id="profiller">
+  <h2>Profiller</h2>
+  <p>Profil, tüm modül ayarlarının tek seferde kaydedilmiş halidir. Hazır profiller yaygın kullanım durumları için ayarlanmıştır ve başlangıç noktası olarak tasarlanmıştır.</p>
+  <div class="table-wrap"><table><thead><tr><th>Profil</th><th>Kullanım</th><th>Özellik</th></tr></thead><tbody>
+    <tr><td><strong>Yayın ve Podcast</strong></td><td>Yayın, podcast, genel kullanım</td><td>Dengeli ton, temiz orta bantlar, kontrollü dinamik. Çoğu mikrofon için başlangıç ayarıdır.</td></tr>
+    <tr><td><strong>Discord ve Oyun</strong></td><td>Oyun içi sohbet, sesli kanallar</td><td>Yüksek gürültü bastırma, sıkı gate ve güçlü kompresyon. Anlaşılırlık önceliklidir.</td></tr>
+    <tr><td><strong>Erkek / Kalın Ses</strong></td><td>Kalın ses tonları</td><td>Alt-orta bantlardaki boğukluğu azaltır, netliği artırır. De-Esser yaklaşık 5 kHz'te çalışır.</td></tr>
+    <tr><td><strong>Kadın / İnce Ses</strong></td><td>İnce ses tonları</td><td>Tiz bantları yumuşatır, sıcaklık ekler. De-Esser yaklaşık 7 kHz'te çalışır.</td></tr>
+    <tr><td><strong>Gürültülü Oda</strong></td><td>Fan, klima veya klavye gürültüsü yüksek ortamlar</td><td>Sıkı gate ve yüksek High-Pass kesimi, maksimum gürültü bastırma. Ses biraz incelir.</td></tr>
+    <tr><td><strong>Stüdyo Vokal</strong></td><td>Kaliteli mikrofon, sessiz ortam</td><td>Doğal dinamiği koruyan hafif kompresyon ve belirgin üst harmonikler.</td></tr>
+    <tr><td><strong>Saf Sinyal (Bypass)</strong></td><td>Karşılaştırma, test</td><td>Tüm modüller devre dışıdır; sinyal işlenmeden iletilir.</td></tr>
+  </tbody></table></div>
+
+  <h3>Özel profil</h3>
+  <p>Üst çubuktaki <em>Kaydet</em> düğmesi, geçerli ayarları ada bağlı özel bir profil olarak saklar. Aynı pencereden mevcut özel profil güncellenebilir veya silinebilir. Özel profiller profil listesinde hazır profillerin altında görünür.</p>
+  <p>Özel profiller kullanıcı klasöründeki <code>%APPDATA%\BoveyaAudio\boveya_profiles.json</code> dosyasında saklanır. Bu dosya başka bir bilgisayara kopyalanarak profiller taşınabilir.</p>
+</section>
+
+<section id="ekran-gostergesi">
+  <h2>Ekran göstergesi</h2>
+  <p>Ekran göstergesi, uygulama penceresi kapalıyken veya başka bir pencere öndeyken motorun durumunu ekranın köşesinde gösteren küçük bir şeffaf penceredir. Tıklamaları engellemez; üzerindeki pencereler normal şekilde kullanılabilir.</p>
+  <figure>
+    <div class="shot"><img src="screenshots/05-overlay-stilleri.png" width="1960" height="300" alt="Ekran göstergesi stilleri" loading="lazy"></div>
+    <figcaption>Ekran göstergesi stilleri: Etiket, Detaylı, Seviye ve Nokta.</figcaption>
+  </figure>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Seçenekler</th></tr></thead><tbody>
+    <tr><td>Stil</td><td><strong>Etiket:</strong> durum yazısı. <strong>Nokta:</strong> yalnızca renkli nokta. <strong>Seviye:</strong> nokta ve giriş seviye çubuğu. <strong>Detaylı:</strong> uygulama adı, durum ve seviye.</td></tr>
+    <tr><td>Köşe</td><td>Sol üst, sağ üst, sol alt, sağ alt. Konum, görev çubuğu hariç çalışma alanına göre belirlenir.</td></tr>
+    <tr><td>CPU göstergesi</td><td>Etkinleştirildiğinde göstergenin yanında Boveya Audio'nun işlemci kullanımını gösteren ikinci bir küçük etiket görünür.</td></tr>
+  </tbody></table></div>
+  <h4>Durum renkleri</h4>
+  <ul>
+    <li><strong>Yeşil, AKTİF:</strong> Motor çalışıyor ve ses işleniyor.</li>
+    <li><strong>Sarı, SESSİZ:</strong> Motor çalışıyor ancak mikrofon susturulmuş.</li>
+    <li><strong>Kırmızı, KAPALI:</strong> Motor çalışmıyor.</li>
+  </ul>
+  <p>Tüm ayarlar üst çubuktaki ekran göstergesi menüsünden yapılır.</p>
+</section>
+
+<section id="tepsi">
+  <h2>Sistem tepsisi ve arka planda çalışma</h2>
+  <p>Pencerenin kapatma düğmesi uygulamayı sonlandırmaz; pencere gizlenir ve motor sistem tepsisinde çalışmaya devam eder. Bu sayede yayın veya görüşme sırasında uygulama penceresi açık tutulmak zorunda değildir.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Eylem</th><th>Sonuç</th></tr></thead><tbody>
+    <tr><td>Tepsi simgesine sol tık</td><td>Uygulama penceresini gösterir.</td></tr>
+    <tr><td>Tepsi simgesine sağ tık</td><td>Menüyü açar: <em>Boveya Audio'yu Göster</em> ve <em>Çıkış (Motoru Durdur)</em>.</td></tr>
+    <tr><td>Çıkış (Motoru Durdur)</td><td>Motoru durdurur ve uygulamayı tamamen kapatır.</td></tr>
+  </tbody></table></div>
+  <p>Uygulama tek örnek olarak çalışır; ikinci kez başlatılırsa mevcut pencere öne gelir. <em>Uygulama açıldığında motoru başlat</em> seçeneği (ekran göstergesi menüsünde) etkinleştirilirse, son kullanılan cihazlarla motor uygulama açılır açılmaz başlatılır.</p>
+</section>
+
+<!-- ============ MODÜLLER ============ -->
+<section id="zincir">
+  <h2>İşleme zinciri</h2>
+  <p>Mikrofon sinyali, aşağıdaki sırayla modüllerden geçer. Her modül tek tek açılıp kapatılabilir. Sıra sabittir ve her modül bir öncekinin çıktısı üzerinde çalışır.</p>
+  <ol class="steps">
+    <li><strong>Pre-Amp:</strong> giriş kazancı.</li>
+    <li><strong>Yapay zekâ gürültü engelleme:</strong> konuşma dışı sesleri bastırır.</li>
+    <li><strong>High-Pass filtre:</strong> düşük frekanslı uğultuyu keser.</li>
+    <li><strong>Noise Gate:</strong> konuşma aralarında girişi kapatır.</li>
+    <li><strong>Ekolayzer:</strong> tonu şekillendirir.</li>
+    <li><strong>De-Esser:</strong> S ve Ş seslerinin keskinliğini azaltır.</li>
+    <li><strong>Kompresör:</strong> ses seviyesini dengeler.</li>
+    <li><strong>Master Out:</strong> çıkış kazancı.</li>
+    <li><strong>Soft Limiter:</strong> çıkışa üst sınır koyar.</li>
+  </ol>
+  <p>Gürültü engelleme zincirin başında yer alır; böylece sonraki modüller (özellikle gate ve kompresör) gürültüsü azaltılmış sinyal üzerinde çalışır. Kompresör, gürültüyü yükseltmeden önce gürültünün temizlenmiş olmasına bağlıdır.</p>
+  <figure>
+    <div class="shot"><img src="screenshots/01-temizlik.png" width="980" height="720" alt="Temizlik sekmesi" loading="lazy"></div>
+    <figcaption>Temizlik sekmesi: gürültü engelleme, High-Pass, Noise Gate ve De-Esser.</figcaption>
+  </figure>
+</section>
+
+<section id="kazanc">
+  <h2>Pre-Amp ve Master Out</h2>
+  <p>Zincirin başındaki ve sonundaki iki kazanç kontrolüdür.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Pre-Amp</td><td>−18 ile +24 dB</td><td>Mikrofon girişini işleme zincirine girmeden önce yükseltir veya alçaltır. Sessiz mikrofonlarda artırılır. Input ölçeri konuşma sırasında yaklaşık −20 ile −10 dB arasında dalgalanacak şekilde ayarlanması önerilir.</td></tr>
+    <tr><td>Master Out</td><td>−18 ile +18 dB</td><td>İşlenmiş sinyalin çıkış seviyesini belirler. Karşı tarafın duyduğu genel ses düzeyini değiştirir.</td></tr>
+  </tbody></table></div>
+  <div class="tip"><strong>Ayar sırası</strong><p>Önce Pre-Amp ile giriş seviyesi, ardından modül ayarları, en son Master Out ile çıkış seviyesi ayarlanır. Giriş seviyesi çok düşük olursa gürültü engelleme ve gate doğru çalışmaz; çok yüksek olursa ses bozulur.</p></div>
+</section>
+
+<section id="ai" class="module-section">
+  <h2>Yapay zekâ gürültü engelleme</h2>
+  <p>RNNoise adlı sinir ağı modeli, sesi 10 milisaniyelik parçalar halinde analiz eder ve her frekans bandında konuşma olasılığını tahmin eder. Konuşma olmayan bileşenler bastırılır, konuşma korunur. Klasik gürültü filtrelerinden farkı, gürültünün sabit olmasına ihtiyaç duymamasıdır: klavye tıkırtısı, fan, klima ve uzaktaki konuşmalar gibi değişken sesler de azaltılır.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Güç</td><td>%0 ile %100</td><td>Bastırma miktarını belirler. %100'de işlenmiş sinyal tamamen kullanılır; daha düşük değerlerde işlenmiş ve orijinal sinyal karıştırılır.</td></tr>
+  </tbody></table></div>
+  <h4>Ne zaman kullanılır</h4>
+  <ul>
+    <li>Bilgisayar fanı, klima veya klavye gürültüsü olan ortamlarda.</li>
+    <li>Birden fazla kişinin bulunduğu veya arka planda ses olan odalarda.</li>
+  </ul>
+  <h4>Ne zaman kapatılır veya azaltılır</h4>
+  <ul>
+    <li>Müzik aleti veya şarkı kaydı yapılırken: model konuşmaya göre eğitildiği için müzikal sesleri de bastırabilir.</li>
+    <li>Ses metalik, "suyun altından" gibi veya kesik duyuluyorsa güç %60 ile %80 arasına düşürülür.</li>
+  </ul>
+  <div class="note"><strong>Gecikme</strong><p>Model 10 ms'lik pencerelerle çalıştığı için yaklaşık 10 ms ek gecikme oluşur. Bu değer görüşme ve yayında fark edilmez.</p></div>
+  <p>Model 48 kHz'te çalışır. Mikrofon farklı bir örnekleme hızı kullanıyorsa (örneğin 44,1 kHz) sinyal otomatik olarak dönüştürülür.</p>
+</section>
+
+<section id="hpf">
+  <h2>High-Pass filtre</h2>
+  <p>Belirlenen frekansın altındaki sesleri keser. Masa titreşimi, klavye vuruşlarının alçak bileşenleri, klima uğultusu ve mikrofona üflenen nefes (patlama) gibi konuşma bilgisi taşımayan düşük frekanslar bu şekilde temizlenir. Filtre 12 dB/oktav eğimle çalışır.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Kesim</td><td>20 ile 250 Hz</td><td>Bu frekansın altındaki sesler azaltılır.</td></tr>
+  </tbody></table></div>
+  <h4>Önerilen değerler</h4>
+  <ul>
+    <li><strong>80 – 100 Hz:</strong> Çoğu ses ve mikrofon için uygundur.</li>
+    <li><strong>100 – 130 Hz:</strong> Uğultusu yüksek ortamlarda veya ince seslerde.</li>
+    <li><strong>60 – 80 Hz:</strong> Derin erkek seslerinde, sesin kalınlığını korumak için.</li>
+  </ul>
+</section>
+
+<section id="gate">
+  <h2>Noise Gate</h2>
+  <p>Giriş seviyesi belirlenen eşiğin altına düştüğünde mikrofonu kapatır. Konuşma aralarında kalan düşük seviyeli gürültü bu şekilde tamamen kesilir. Gate, seviye eşik üzerine çıktığında açılır ve kapanırken yumuşak bir geçiş uygular.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Eşik</td><td>−70 ile −15 dB</td><td>Gate'in açıldığı seviye. Gürültü seviyesinin biraz üstü, konuşma seviyesinin altında olmalıdır.</td></tr>
+    <tr><td>Attack</td><td>1 ile 50 ms</td><td>Gate'in açılma süresi. Kısa değerler kelime başlarını keskin geçirir.</td></tr>
+    <tr><td>Release</td><td>30 ile 500 ms</td><td>Gate'in kapanma süresi. Uzun değerler cümle sonlarının aniden kesilmesini önler.</td></tr>
+  </tbody></table></div>
+  <p><strong>Histerezis:</strong> Gate açıldıktan sonra, seviyenin eşiğin yaklaşık 3 dB altına düşmesi gerekir. Böylece seviye eşik civarında dalgalandığında gate sürekli açılıp kapanmaz.</p>
+
+  <h3>Ortamı dinle (otomatik eşik)</h3>
+  <p>Noise Gate kartındaki <em>Ortamı dinle</em> bölümünde <strong>3 sn</strong> ve <strong>5 sn</strong> düğmeleri bulunur. Düğmeye basıldığında uygulama seçilen süre boyunca ortamı dinler ve eşiği otomatik belirler. Bu sırada konuşulmaması gerekir.</p>
+  <ol class="steps">
+    <li><strong>Dinleme.</strong> Motor kapalıysa otomatik başlatılır ve giriş seviyesi seçilen süre boyunca ölçülür.</li>
+    <li><strong>Hesaplama.</strong> Ani sesler (tık, öksürük) sonucu bozmasın diye ölçümlerin %90'lık dilimi alınır ve üzerine 5 dB güvenlik payı eklenir.</li>
+    <li><strong>Uygulama.</strong> Eşik −70 ile −20 dB arasında kalacak şekilde ayarlanır ve gate açılır. Sonuç kartın altında gösterilir.</li>
+  </ol>
+  <figure>
+    <div class="shot"><img src="screenshots/09-ortam-dinle.png" width="980" height="720" alt="Ortam ölçümü" loading="lazy"></div>
+    <figcaption>Ortam ölçümü tamamlandığında bulunan seviye ve ayarlanan eşik görüntülenir.</figcaption>
+  </figure>
+  <div class="tip"><strong>Daha doğru sonuç için</strong><p>Ölçüm, normal kullanım koşullarında (fan açık, pencereler kapalı vb.) yapılmalıdır. Ortam çok gürültülüyse uygulama bunu belirtir; bu durumda önce gürültü kaynağını azaltmak daha iyi sonuç verir.</p></div>
+</section>
+
+<section id="eq">
+  <h2>Ekolayzer</h2>
+  <p>Sesin frekans dengesini şekillendirir. Boveya Audio'daki ekolayzer 5 bantlıdır: en alttaki bant alçak raf (low shelf), en üstteki bant yüksek raf (high shelf), aradaki üç bant ise merkez frekansı etrafında çalışan çan biçimli (peaking) filtredir. Her bandın kazancı −12 ile +12 dB arasında ayarlanır.</p>
+  <figure>
+    <div class="shot"><img src="screenshots/04-ekolayzer.png" width="980" height="720" alt="Ekolayzer sekmesi" loading="lazy"></div>
+    <figcaption>Ekolayzer sekmesi: frekans eğrisi ve beş bandın kazanç ayarları.</figcaption>
+  </figure>
+  <div class="table-wrap"><table><thead><tr><th>Bant</th><th>Frekans (varsayılan)</th><th>Tür</th><th>Sesteki etkisi</th></tr></thead><tbody>
+    <tr><td>Low</td><td>100 Hz</td><td>Low shelf</td><td>Sesin kalınlığı ve gövdesi. Artırmak sesi dolgunlaştırır, fazlası uğultu yapar.</td></tr>
+    <tr><td>Mud</td><td>250 Hz</td><td>Peaking</td><td>Boğukluk ve "kutu içinden" duyulma. Hafifçe kısmak sesi açar.</td></tr>
+    <tr><td>Body</td><td>1,2 kHz</td><td>Peaking</td><td>Orta bölge, sesin doğal karakteri. Fazlası genizden (telefon) duyulma yaratır.</td></tr>
+    <tr><td>Presence</td><td>4 kHz</td><td>Peaking</td><td>Netlik ve anlaşılırlık. Artırmak konuşmayı öne çıkarır, fazlası sert duyulur.</td></tr>
+    <tr><td>Air</td><td>10,5 kHz</td><td>High shelf</td><td>Parlaklık ve hava hissi. Artırmak sesi canlandırır, fazlası cızırtı yapar.</td></tr>
+  </tbody></table></div>
+  <div class="tip"><strong>Genel yaklaşım</strong><p>Ekolayzerde çoğunlukla "eklemek" yerine "azaltmak" daha doğal sonuç verir. Rahatsız eden bölge kısılır, ardından ses seviyesi Master Out ile telafi edilir. Değişiklikler 1 – 3 dB ile başlatılır.</p></div>
+</section>
+
+<section id="deesser">
+  <h2>De-Esser</h2>
+  <p>S, Ş ve Ç gibi ıslıklı sesler (sibilans) mikrofon ve sıkıştırma sonrasında keskin ve rahatsız edici duyulabilir. De-Esser yalnızca bu frekans bölgesini izler ve ıslıklı sesler eşiği aştığında o bölgeyi kısar. Sesin geri kalanına dokunmaz.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Frekans</td><td>3 ile 10 kHz</td><td>İzlenen ve kısılan merkez frekans. Erkek seslerinde yaklaşık 5 kHz, kadın seslerinde yaklaşık 7 kHz uygundur.</td></tr>
+    <tr><td>Eşik</td><td>−60 ile −10 dB</td><td>Kısmanın başladığı seviye. Düşük değer daha sık müdahale eder.</td></tr>
+    <tr><td>Maks. kısma</td><td>0 ile 12 dB</td><td>Uygulanabilecek en yüksek azaltma miktarı.</td></tr>
+  </tbody></table></div>
+  <p>"S" sesleri hâlâ keskinse eşik düşürülür veya maksimum kısma artırılır. Ses peltek veya bastırılmış duyuluyorsa maksimum kısma azaltılır.</p>
+</section>
+
+<section id="kompresor">
+  <h2>Kompresör</h2>
+  <p>Sesin yüksek ve alçak bölümleri arasındaki farkı daraltır. Fısıldanan ve bağırılan kısımlar birbirine yaklaşır, böylece dinleyici ses seviyesini sürekli ayarlamak zorunda kalmaz. Boveya Audio'daki kompresör, eşik çevresinde 6 dB'lik yumuşak diz (soft knee) kullanır; sıkıştırma ani değil kademeli başlar.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Threshold</td><td>−40 ile −4 dB</td><td>Sıkıştırmanın başladığı seviye. Düşük eşik, daha fazla sinyalin sıkıştırılması demektir.</td></tr>
+    <tr><td>Ratio</td><td>1,2:1 ile 10:1</td><td>Sıkıştırma oranı. 2:1 – 4:1 doğal, 6:1 ve üzeri belirgin sıkıştırmadır.</td></tr>
+    <tr><td>Attack</td><td>1 ile 60 ms</td><td>Sıkıştırmanın devreye girme hızı. Kısa değer ani vuruşları yakalar, uzun değer konuşmanın başlangıcını korur.</td></tr>
+    <tr><td>Release</td><td>20 ile 400 ms</td><td>Sıkıştırmanın bırakılma hızı. Çok kısa değer "pompalama" etkisi yaratabilir.</td></tr>
+    <tr><td>Makeup Gain</td><td>0 ile 12 dB</td><td>Sıkıştırma sonrası kaybedilen seviyeyi telafi eder.</td></tr>
+  </tbody></table></div>
+  <figure>
+    <div class="shot"><img src="screenshots/03-dinamik.png" width="980" height="720" alt="Dinamik sekmesi" loading="lazy"></div>
+    <figcaption>Dinamik sekmesi: kompresör ve limiter.</figcaption>
+  </figure>
+  <h4>Başlangıç değerleri</h4>
+  <ul>
+    <li><strong>Doğal konuşma:</strong> Threshold −20 dB, Ratio 3:1, Attack 12 ms, Release 100 ms.</li>
+    <li><strong>Güçlü, yoğun ses (oyun, yayın):</strong> Threshold −24 dB, Ratio 4:1 – 6:1.</li>
+  </ul>
+  <p>Üst çubuk ve sinyal panelindeki <em>Gain Red.</em> ölçeri kompresörün çalışma miktarını gösterir. Konuşma sırasında genellikle 3 – 6 dB civarında gösterge hareketi hedeflenir.</p>
+</section>
+
+<section id="limiter">
+  <h2>Soft Limiter</h2>
+  <p>Zincirin sonunda yer alan güvenlik modülüdür. Çıkış seviyesinin belirlenen tavanı aşmasını engeller. Bağırma, öksürük veya ani yüksek sesler karşı tarafta bozulmaya veya kulak rahatsızlığına yol açmaz. Limiter, tavana yaklaşan sinyali sert biçimde kesmek yerine (hard clipping) kademeli olarak yumuşatır; bu nedenle cızırtı oluşmaz.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Tavan (Ceiling)</td><td>−6 ile 0 dBFS</td><td>Çıkışın aşamayacağı en yüksek seviye. −1 dBFS çoğu uygulama için uygundur.</td></tr>
+  </tbody></table></div>
+  <p>Limiter yaklaşık tavanın %70'inden itibaren sinyali yumuşatmaya başlar. Tavan değeri çok düşük ayarlanırsa ses genel olarak sıkışmış duyulur.</p>
+</section>
+
+<!-- ============ REFERANS ============ -->
+<section id="sorun">
+  <h2>Sorun giderme</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belirti</th><th>Olası neden ve çözüm</th></tr></thead><tbody>
+    <tr><td>Discord veya OBS'de ses gelmiyor</td><td>Boveya Audio'da motorun çalıştığı (MOTOR AKTİF) ve çıkışın <em>CABLE Input</em> olduğu denetlenir. Diğer uygulamada mikrofon olarak <em>CABLE Output</em> seçilmelidir. Sustur düğmesinin kapalı olduğu da kontrol edilir.</td></tr>
+    <tr><td>Kendi sesim yankı yapıyor</td><td>Çıkış cihazı hoparlör olarak seçilmiş olabilir. Çıkış sanal mikrofon cihazına alınır. Ayrıca Windows'ta mikrofon için "Bu aygıtı dinle" seçeneğinin kapalı olması gerekir.</td></tr>
+    <tr><td>Giriş (Mikrofon) listesinde cihaz yok</td><td>Windows Ayarlar › Gizlilik ve güvenlik › Mikrofon bölümünde masaüstü uygulamalarının mikrofona erişimine izin verilmelidir. Cihaz yeni takıldıysa uygulama yeniden başlatılır.</td></tr>
+    <tr><td>Sanal mikrofon (CABLE) listede görünmüyor</td><td>Sürücü kurulumundan sonra bilgisayarın yeniden başlatılması gerekebilir. Kurulum penceresi yönetici izniyle açılmadıysa sihirbazdan yeniden denenir.</td></tr>
+    <tr><td>Ses aralıklarla kesiliyor</td><td>Noise Gate eşiği çok yüksek olabilir. Eşik düşürülür veya <em>Ortamı dinle</em> ile yeniden ölçüm yapılır. Release süresi artırılabilir.</td></tr>
+    <tr><td>Ses metalik, robotik veya "su altında" duyuluyor</td><td>Gürültü engelleme gücü çok yüksek olabilir. Güç %60 – %80'e düşürülür. Pre-Amp seviyesinin çok düşük olmadığı kontrol edilir.</td></tr>
+    <tr><td>Ses çok kısık veya çok yüksek</td><td>Önce Pre-Amp ile giriş seviyesi, ardından Master Out ile çıkış seviyesi ayarlanır.</td></tr>
+    <tr><td>"S" sesleri keskin</td><td>De-Esser eşiği düşürülür veya frekans, ses tonuna göre (erkek 5 kHz, kadın 7 kHz) ayarlanır.</td></tr>
+    <tr><td>İşlemci kullanımı yüksek</td><td>Ekran göstergesindeki CPU etiketiyle uygulamanın gerçek kullanımı izlenir. Diğer yoğun uygulamalar kapatılır. Gürültü engelleme geçici olarak kapatılarak karşılaştırma yapılabilir.</td></tr>
+    <tr><td>Kurulumda SmartScreen uyarısı</td><td>Uygulama henüz imzalı değildir. <em>Ek bilgi › Yine de çalıştır</em> seçilir.</td></tr>
+  </tbody></table></div>
+  <p>Çözüm bulunamazsa, sorunun ne zaman oluştuğu ve kullanılan cihazlarla birlikte GitHub deposunda bir kayıt açılabilir. Kaynaktan kurulumda oluşan sorunlar için <code>kurulum-log.txt</code> dosyası eklenmelidir.</p>
+</section>
+
+<section id="teknik">
+  <h2>Teknik bilgiler</h2>
+  <dl class="facts">
+    <div><dt>Ses motoru</dt><dd>Rust, cpal (WASAPI)</dd></div>
+    <div><dt>Arayüz</dt><dd>Tauri, React</dd></div>
+    <div><dt>Gürültü engelleme</dt><dd>RNNoise (nnnoiseless)</dd></div>
+    <div><dt>Model gecikmesi</dt><dd>Yaklaşık 10 ms</dd></div>
+    <div><dt>İşlem hassasiyeti</dt><dd>32 bit kayan noktalı</dd></div>
+    <div><dt>Mikrofon formatları</dt><dd>F32, I16, U16, I32</dd></div>
+  </dl>
+  <h3>Veri konumları</h3>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Veri</th><th>Konum</th></tr></thead><tbody>
+    <tr><td>Özel profiller</td><td><code>%APPDATA%\BoveyaAudio\boveya_profiles.json</code></td></tr>
+    <tr><td>Uygulama ayarları</td><td>Uygulamanın WebView2 verileri içinde (kullanıcı hesabına özel)</td></tr>
+    <tr><td>Kurulum kaydı (kaynaktan derleme)</td><td>Depo klasöründeki <code>kurulum-log.txt</code></td></tr>
+  </tbody></table></div>
+  <h3>Gizlilik</h3>
+  <p>Tüm ses işleme bilgisayarda yapılır. Ses verisi kaydedilmez ve ağ üzerinden gönderilmez. Uygulama yalnızca sanal mikrofon sürücüsünü indirirken internet bağlantısı kullanır.</p>
+  <h3>Kaldırma</h3>
+  <p>Uygulama Windows Ayarlar › Uygulamalar bölümünden kaldırılır. Sanal mikrofon sürücüsü ayrı bir bileşendir ve aynı yerden "VB-Audio Virtual Cable" olarak kaldırılır.</p>
+</section>
+
+<section id="sss">
+  <h2>Sık sorulan sorular</h2>
+  <details><summary>Uygulama ücretli mi?</summary><p>Hayır. Uygulama ücretsizdir ve kaynak kodu GitHub'da yayınlanır.</p></details>
+  <details><summary>Sanal mikrofon olmadan kullanılabilir mi?</summary><p>Boveya Audio'nun çıkışı bir ses cihazına yazılır. Sanal mikrofon olmadan işlenmiş ses yalnızca seçilen gerçek çıkış cihazından (hoparlör veya kulaklık) duyulabilir; diğer uygulamalar bu sesi mikrofon olarak alamaz. Discord, OBS ve Zoom ile kullanım için sanal mikrofon gereklidir.</p></details>
+  <details><summary>Cihaz neden "CABLE" adıyla görünüyor?</summary><p>Sanal mikrofon, VB-Audio Virtual Cable sürücüsü tarafından oluşturulur ve cihaz adları sürücüye aittir. Aynı ad Windows'ta ve diğer uygulamalarda da görünür.</p></details>
+  <details><summary>Discord'un kendi gürültü engelleme özelliğiyle birlikte kullanılmalı mı?</summary><p>Genellikle gerek yoktur. Discord'daki gürültü bastırma ve otomatik kazanç seçenekleri kapatılırsa ses iki kez işlenmez ve daha doğal duyulur.</p></details>
+  <details><summary>Yapay zekâ gürültü engelleme sesi bozar mı?</summary><p>Güç yüksek ayarlandığında ses hafif metalik duyulabilir. Güç düşürüldüğünde işlenmiş ve orijinal ses karıştırılır. Çoğu ortamda %70 – %90 arası dengeli sonuç verir.</p></details>
+  <details><summary>Müzik veya enstrüman sesi için uygun mu?</summary><p>Gürültü engelleme konuşma için tasarlandığından müzikal sesleri de bastırabilir. Müzik kaydı için gürültü engelleme ve Noise Gate kapatılmalı, ekolayzer ve limiter gerektiğinde kullanılmalıdır.</p></details>
+  <details><summary>Ayarlar yeni sürümde korunuyor mu?</summary><p>Uygulama ayarları ve profiller kullanıcı verileri içinde saklanır. Ayarlar kullanıcı hesabınıza ait klasörde tutulduğu için uygulamayı güncellemek veya yeniden kurmak bunları silmez.</p></details>
+  <details><summary>Uygulama kapatıldığında ses kesilir mi?</summary><p>Pencere kapatıldığında uygulama sistem tepsisinde çalışmaya devam eder. Ses ancak tepsi menüsünden <em>Çıkış</em> seçildiğinde veya motor durdurulduğunda kesilir.</p></details>
+</section>
+
+<div class="foot"><span>© 2026 Boveya. Tüm hakları saklıdır.</span><span><a href="https://github.com/scrawes/BoveyaAudio">GitHub</a> · <a href="https://github.com/scrawes/BoveyaAudio/releases">Sürümler</a> · <a href="https://github.com/scrawes/BoveyaAudio/blob/main/CHANGELOG.md">Sürüm notları</a></span></div>
+
+</article>
+</main>
+</div>
+<script src="guide.js"></script>
+</body>
+</html>

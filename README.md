@@ -5,7 +5,7 @@
 Mikrofon sesi için gerçek zamanlı işleme uygulaması.
 Yapay zekâ destekli gürültü engelleme, ekolayzer ve dinamik işleme araçlarını tek uygulamada sunar.
 
-[Web sitesi](https://scrawes.github.io/WessAudio/) · [İndir](https://github.com/scrawes/WessAudio/releases/latest) · [Sürüm notları](CHANGELOG.md)
+[Web sitesi](https://scrawes.github.io/BoveyaAudio/) · [İndir](https://github.com/scrawes/BoveyaAudio/releases/latest) · [Sürüm notları](CHANGELOG.md)
 
 ![Boveya Audio](docs/screenshots/02-motor-aktif.png)
 
@@ -31,7 +31,7 @@ Boveya Audio, mikrofon girişini gerçek zamanlı işleyerek Discord, OBS, Zoom 
 
 ## Kurulum
 
-1. [Releases](https://github.com/scrawes/WessAudio/releases/latest) sayfasından `Boveya Audio_..._x64-setup.exe` dosyasını indirin.
+1. [Releases](https://github.com/scrawes/BoveyaAudio/releases/latest) sayfasından `Boveya Audio_..._x64-setup.exe` dosyasını indirin.
 2. Dosyayı çalıştırın ve kurulum sihirbazındaki adımları izleyin. Yönetici izni gerekmez.
 3. Boveya Audio'yu açın ve ilk açılışta görüntülenen kurulum sihirbazını tamamlayın.
 
