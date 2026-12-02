@@ -40,13 +40,20 @@ jobs:
         run: cargo test --release
         working-directory: src-tauri
 
+      - name: DSP unit tests (Pro)
+        run: cargo test --release --features pro
+        working-directory: src-tauri
+
       - name: Build Tauri App
         run: npm run tauri build
+
+      - name: Build Tauri App (Pro)
+        run: npm run tauri:pro
 
       - name: Upload Windows Installer (.exe)
         uses: actions/upload-artifact@v4
         with:
-          name: BoveyaAudio-Windows-Setup
+          name: BoveyaAudio-Windows-Setup-All
           path: src-tauri/target/release/bundle/nsis/*.exe
 
       - name: Publish release (tag push only)

@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## 0.9.0
+- Boveya Audio Pro eklendi: ayrı uygulama, ayrı simge, ayrı ayar ve profil klasörü
+- Pro modülleri: çok bantlı kompresör (3 bant), sıcaklık (saturation) ve oda efekti
+- Pro: uygulama bazlı otomatik profil; öndeki uygulamaya göre profil kendiliğinden değişir
+- Web sitesi ana sayfa olarak yeniden tasarlandı; kullanım kılavuzu ayrı sayfaya taşındı
+- Depo adı BoveyaAudio olarak güncellendi
+
 ## 0.8.3
 - Uygulama adı Boveya Audio olarak güncellendi; logo, simgeler ve ekran görüntüleri yenilendi
 - Kulaklık sekmesi kaldırıldı; uygulama yalnızca mikrofon işlemeye odaklanır

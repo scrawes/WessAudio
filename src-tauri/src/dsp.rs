@@ -106,6 +106,8 @@ pub struct DspConfig {
     pub de_esser: DeEsserConfig,
     pub compressor: CompressorConfig,
     pub limiter: LimiterConfig,
+    #[serde(default)]
+    pub pro: crate::pro_dsp::ProConfig,
 }
 
 impl Default for DspConfig {
@@ -184,6 +186,7 @@ impl Default for DspConfig {
                 enabled: true,
                 ceiling_db: -1.0,
             },
+            pro: Default::default(),
         }
     }
 }
@@ -215,7 +218,7 @@ impl Default for TelemetryData {
 }
 
 #[derive(Clone, Default)]
-struct BiquadFilter {
+pub(crate) struct BiquadFilter {
     b0: f32,
     b1: f32,
     b2: f32,
@@ -226,7 +229,28 @@ struct BiquadFilter {
 }
 
 impl BiquadFilter {
-    fn set_highpass(&mut self, sample_rate: f32, cutoff: f32, q: f32) {
+    /// Yalnızca katsayıları kopyalar; süzgecin iç durumu (z1, z2) korunur
+    pub(crate) fn copy_coeffs(&mut self, o: &BiquadFilter) {
+        self.b0 = o.b0;
+        self.b1 = o.b1;
+        self.b2 = o.b2;
+        self.a1 = o.a1;
+        self.a2 = o.a2;
+    }
+
+    pub(crate) fn set_lowpass(&mut self, sample_rate: f32, cutoff: f32, q: f32) {
+        let w0 = 2.0 * PI * cutoff.clamp(20.0, sample_rate * 0.45) / sample_rate;
+        let alpha = w0.sin() / (2.0 * q.max(0.1));
+        let cos_w0 = w0.cos();
+        let a0 = 1.0 + alpha;
+        self.b0 = (1.0 - cos_w0) * 0.5 / a0;
+        self.b1 = (1.0 - cos_w0) / a0;
+        self.b2 = (1.0 - cos_w0) * 0.5 / a0;
+        self.a1 = -2.0 * cos_w0 / a0;
+        self.a2 = (1.0 - alpha) / a0;
+    }
+
+    pub(crate) fn set_highpass(&mut self, sample_rate: f32, cutoff: f32, q: f32) {
         let w0 = 2.0 * PI * cutoff.clamp(20.0, sample_rate * 0.45) / sample_rate;
         let alpha = w0.sin() / (2.0 * q.max(0.1));
         let cos_w0 = w0.cos();
@@ -245,7 +269,7 @@ impl BiquadFilter {
         self.a2 = a2 / a0;
     }
 
-    fn set_peaking(&mut self, sample_rate: f32, freq: f32, gain_db: f32, q: f32) {
+    pub(crate) fn set_peaking(&mut self, sample_rate: f32, freq: f32, gain_db: f32, q: f32) {
         let a = 10.0_f32.powf(gain_db / 40.0);
         let w0 = 2.0 * PI * freq.clamp(20.0, sample_rate * 0.45) / sample_rate;
         let alpha = w0.sin() / (2.0 * q.max(0.1));
@@ -311,7 +335,7 @@ impl BiquadFilter {
     }
 
     #[inline]
-    fn process(&mut self, x: f32) -> f32 {
+    pub(crate) fn process(&mut self, x: f32) -> f32 {
         let y = self.b0 * x + self.z1;
         self.z1 = self.b1 * x - self.a1 * y + self.z2;
         self.z2 = self.b2 * x - self.a2 * y;
@@ -330,6 +354,7 @@ pub struct DspProcessor {
     de_band: BiquadFilter,
     de_env: f32,
     denoiser: Option<Box<Denoiser>>,
+    pro: crate::pro_dsp::ProDsp,
     noise_was_on: bool,
     sync_key: u64,
     scratch: Vec<f32>,
@@ -348,6 +373,7 @@ impl DspProcessor {
             de_band: BiquadFilter::default(),
             de_env: 0.0,
             denoiser: None,
+            pro: crate::pro_dsp::ProDsp::new(sample_rate),
             noise_was_on: false,
             sync_key: 0,
             scratch: Vec::new(),
@@ -429,6 +455,11 @@ impl DspProcessor {
         }
         self.noise_was_on = noise_on;
 
+        let pro_on = cfg!(feature = "pro") && !cfg.master_bypass;
+        if pro_on {
+            self.pro.prepare(&cfg.pro);
+        }
+
         let mut bins = [0.0_f32; 32];
         let chunk_len = (buffer.len() / 32).max(1);
 
@@ -508,7 +539,15 @@ impl DspProcessor {
                     s *= makeup_lin;
                 }
 
+                if pro_on {
+                    s = self.pro.tone_sample(s, &cfg.pro);
+                }
+
                 s *= out_gain;
+
+                if pro_on {
+                    s = self.pro.space_sample(s, &cfg.pro);
+                }
 
                 if cfg.limiter.enabled {
                     // Yumuşak limiter: tavana yaklaşırken tanh ile sıkıştırır, sert kırpma sesi olmaz

@@ -1,3 +1,4 @@
+import { IS_PRO } from "../lib/edition";
 import React from "react";
 import { Power, Save, RotateCcw, Activity, Cpu, Mic, MicOff } from "lucide-react";
 import { OverlayMenu } from "./OverlayMenu";
@@ -64,6 +65,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <strong className="font-bold">Boveya</strong>
                 <span className="ml-1 font-light text-zinc-400">Audio</span>
               </span>
+              {IS_PRO && (
+                <span className="rounded bg-orange-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-zinc-950">PRO</span>
+              )}
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { SetupWizard } from "./components/SetupWizard";
 import { prettyDevice, isVirtualMicOut } from "./lib/deviceName";
 import { DEFAULT_PRESETS } from "./presets/defaultPresets";
 import {
+  AutoRule,
   DeviceListResponse,
   DspConfig,
   DspPreset,
@@ -19,6 +20,9 @@ import { LevelMeter } from "./components/LevelMeter";
 import { VisualizerCanvas } from "./components/VisualizerCanvas";
 import { DspModuleCard } from "./components/DspModuleCard";
 import { EqVisualizer } from "./components/EqVisualizer";
+import { ProPanel } from "./components/ProPanel";
+import { AutoProfile } from "./components/AutoProfile";
+import { IS_PRO } from "./lib/edition";
 
 const isTauriEnv = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -43,6 +47,8 @@ const loadSaved = (): Saved => {
   }
 };
 const SAVED = loadSaved();
+
+type Tab = "clean" | "dynamics" | "eq" | "pro" | "auto";
 
 export default function App() {
   const [presets, setPresets] = useState<DspPreset[]>(DEFAULT_PRESETS);
@@ -70,7 +76,14 @@ export default function App() {
   };
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
-  const [tab, setTab] = useState<"clean" | "dynamics" | "eq">("clean");
+  const [tab, setTab] = useState<Tab>("clean");
+  const [autoOn, setAutoOn] = useState<boolean>(() => {
+    try { return localStorage.getItem("boveya-pro-auto") === "1"; } catch { return false; }
+  });
+  const [rules, setRules] = useState<AutoRule[]>(() => {
+    try { return JSON.parse(localStorage.getItem("boveya-pro-rules") || "[]"); } catch { return []; }
+  });
+  const [currentExe, setCurrentExe] = useState("");
   const [overlayOn, setOverlayOn] = useState<boolean>(SAVED.overlayOn ?? true);
 
   const [devices, setDevices] = useState<DeviceListResponse>({
@@ -339,6 +352,37 @@ export default function App() {
     setConfig((prev) => ({ ...DEFAULT_PRESETS[0].config, ...JSON.parse(JSON.stringify(preset.config)), mute: prev.mute }));
   };
 
+  const selectRef = useRef(handleSelectPreset);
+  selectRef.current = handleSelectPreset;
+  const presetsRef = useRef(presets);
+  presetsRef.current = presets;
+  const rulesRef = useRef(rules);
+  rulesRef.current = rules;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("boveya-pro-auto", autoOn ? "1" : "0");
+      localStorage.setItem("boveya-pro-rules", JSON.stringify(rules));
+    } catch {}
+  }, [autoOn, rules]);
+
+  // Pro: öndeki uygulamayı izler ve eşleşen kurala göre profili değiştirir
+  useEffect(() => {
+    if (!IS_PRO || !isTauriEnv()) return;
+    let last = "";
+    const id = window.setInterval(async () => {
+      const exe = await invoke<string | null>("get_foreground_app").catch(() => null);
+      if (!exe || exe === last) return;
+      last = exe;
+      setCurrentExe(exe);
+      if (!autoOn) return;
+      const rule = rulesRef.current.find((r) => r.exe === exe);
+      const preset = rule && presetsRef.current.find((p) => p.id === rule.presetId);
+      if (preset) selectRef.current(preset);
+    }, 1500);
+    return () => window.clearInterval(id);
+  }, [autoOn]);
+
   const persistCustom = async (list: DspPreset[]) => {
     if (isTauriEnv()) {
       const customOnly = list.filter((p) => p.id.startsWith("custom-"));
@@ -395,11 +439,11 @@ export default function App() {
   const off = config.masterBypass;
   const fmt = (v: number, d = 1) => (v >= 0 ? `+${v.toFixed(d)}` : v.toFixed(d));
 
-  const tabBtn = (id: "clean" | "dynamics" | "eq", children: React.ReactNode) => (
+  const tabBtn = (id: Tab, children: React.ReactNode) => (
     <button
       key={id}
       onClick={() => startTransition(() => setTab(id))}
-      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+      className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
         tab === id
           ? "bg-orange-500 text-white shadow shadow-orange-500/30"
           : "bg-nardo-850 text-zinc-400 hover:text-zinc-100"
@@ -511,6 +555,15 @@ export default function App() {
             </div>
           )}
 
+          {IS_PRO && tab === "pro" && (
+            <ProPanel config={config} off={off} onChange={(pro) => setConfig((p) => ({ ...p, pro }))} />
+          )}
+
+          {IS_PRO && tab === "auto" && (
+            <AutoProfile enabled={autoOn} onToggle={() => setAutoOn((v) => !v)} rules={rules} onRules={setRules}
+              presets={presets} currentExe={currentExe} />
+          )}
+
           {tab === "eq" && (
             <DspModuleCard title="Parametrik Ekolayzer (5 Bant)" subtitle="Ton ve frekans dengesi" badge="Biquad"
               enabled={config.eq.enabled && !off} onToggle={() => set("eq", { enabled: !config.eq.enabled })}>
@@ -536,7 +589,7 @@ export default function App() {
         </div>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tab, config, off, cal]
+    [tab, config, off, cal, rules, autoOn, presets, currentExe]
   );
 
   return (
@@ -664,7 +717,9 @@ export default function App() {
           {tabBtn("clean", "Temizlik")}
           {tabBtn("dynamics", "Dinamik")}
           {tabBtn("eq", "Ekolayzer")}
-          <span className="ml-auto hidden text-[11px] text-zinc-500 md:block">
+          {IS_PRO && tabBtn("pro", "Pro Modüller")}
+          {IS_PRO && tabBtn("auto", "Otomatik Profil")}
+          <span className="ml-auto hidden min-w-0 truncate text-[11px] text-zinc-500 md:block">
             {presets.find((p) => p.id === activePresetId)?.description}
           </span>
         </div>

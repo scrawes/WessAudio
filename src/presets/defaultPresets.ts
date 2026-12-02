@@ -1,4 +1,15 @@
-import { DspConfig, DspPreset, EqBand } from "../types/dsp";
+import { DspConfig, DspPreset, EqBand, ProConfig } from "../types/dsp";
+
+const band3 = (thresholdDb: number) => ({ thresholdDb, ratio: 2.5, gainDb: 0 });
+
+export const DEFAULT_PRO: ProConfig = {
+  multiband: {
+    enabled: false, lowHz: 250, highHz: 3500, attackMs: 8, releaseMs: 120,
+    low: band3(-26), mid: band3(-28), high: band3(-32),
+  },
+  warmth: { enabled: false, drive: 0.35, mix: 0.5 },
+  reverb: { enabled: false, room: 0.35, damping: 0.5, mix: 0.12 },
+};
 
 const band = (
   id: string,
@@ -23,6 +34,7 @@ const base = (over: Partial<DspConfig> & { bands: EqBand[] }): DspConfig => {
     deEsser: { enabled: true, freqHz: 6000, thresholdDb: -32, maxReductionDb: 6 },
     compressor: { enabled: true, thresholdDb: -20, ratio: 3, attackMs: 12, releaseMs: 100, makeupDb: 4 },
     limiter: { enabled: true, ceilingDb: -1 },
+    pro: DEFAULT_PRO,
     ...rest,
   };
 };

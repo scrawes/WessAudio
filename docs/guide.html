@@ -54,6 +54,12 @@
     <li><a href="#kompresor">Kompresör</a></li>
     <li><a href="#limiter">Soft Limiter</a></li>
   </ul>
+  <h2>Pro sürümü</h2>
+  <ul>
+    <li><a href="#pro">Boveya Audio Pro</a></li>
+    <li><a href="#pro-moduller">Pro modülleri</a></li>
+    <li><a href="#pro-profil">Otomatik profil</a></li>
+  </ul>
   <h2>Referans</h2>
   <ul>
     <li><a href="#sorun">Sorun giderme</a></li>
@@ -398,6 +404,49 @@
     <tr><td>Tavan (Ceiling)</td><td>−6 ile 0 dBFS</td><td>Çıkışın aşamayacağı en yüksek seviye. −1 dBFS çoğu uygulama için uygundur.</td></tr>
   </tbody></table></div>
   <p>Limiter yaklaşık tavanın %70'inden itibaren sinyali yumuşatmaya başlar. Tavan değeri çok düşük ayarlanırsa ses genel olarak sıkışmış duyulur.</p>
+</section>
+
+<!-- ============ PRO ============ -->
+<section id="pro">
+  <h2>Boveya Audio Pro</h2>
+  <p>Boveya Audio Pro, Boveya Audio'nun gelişmiş sürümüdür. Ayrı bir uygulama olarak kurulur; kendi simgesine, kendi ayar ve profil klasörüne sahiptir. Standart sürümdeki tüm modüller Pro'da da bulunur. Üzerine üç ek ses modülü ve uygulama bazlı otomatik profil eklenir.</p>
+  <div class="note"><strong>Not.</strong> Pro ve standart sürüm aynı sanal mikrofonu kullanır. İkisini aynı anda çalıştırmak yerine birini seçin.</div>
+</section>
+
+<section id="pro-moduller">
+  <h2>Pro modülleri</h2>
+  <p>Pro modülleri <em>Pro Modüller</em> sekmesinde yer alır. Üçü de varsayılan olarak kapalıdır ve ayrı ayrı açılır.</p>
+  <h3>Çok bantlı kompresör</h3>
+  <p>Standart kompresör tüm sesi tek bir seviyeye göre sıkıştırır. Çok bantlı kompresör sesi alt, orta ve üst olmak üzere üç frekans bandına ayırır ve her bandı kendi eşiği ve oranıyla ayrı işler. Böylece yalnızca sorunlu bölge kontrol altına alınır: örneğin mikrofona yaklaşınca şişen alt frekanslar sıkıştırılırken ses parlaklığı korunur. Bantlar işlendikten sonra yeniden birleştirilir.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Alt kesişim</td><td>100 – 800 Hz</td><td>Alt ve orta bant arasındaki sınır.</td></tr>
+    <tr><td>Üst kesişim</td><td>2 – 8 kHz</td><td>Orta ve üst bant arasındaki sınır.</td></tr>
+    <tr><td>Attack / Release</td><td>1 – 60 ms / 20 – 400 ms</td><td>Üç bant için ortak tepki ve bırakma süreleri.</td></tr>
+    <tr><td>Eşik (her bant)</td><td>−60 ile 0 dB</td><td>Bandın sıkıştırılmaya başladığı seviye.</td></tr>
+    <tr><td>Oran (her bant)</td><td>1:1 – 10:1</td><td>1:1'de bant sıkıştırılmaz.</td></tr>
+    <tr><td>Kazanç (her bant)</td><td>−12 ile +12 dB</td><td>Bandın sıkıştırma sonrası seviyesi. Ton ayarı için de kullanılabilir.</td></tr>
+  </tbody></table></div>
+  <h3>Sıcaklık</h3>
+  <p>Sese hafif bir doyum (saturation) uygular. Ses dijital olarak çok temiz ve ince geliyorsa dolgunluk ve yumuşaklık katar. <em>Doyum</em> etkinin şiddetini, <em>Karışım</em> işlenmiş sesin orijinalle oranını belirler. Düşük değerlerle başlamanız önerilir.</p>
+  <h3>Oda efekti</h3>
+  <p>Sese kısa bir oda yankısı ekler. Çok kuru ve cansız duyulan kayıtlarda doğal bir hava sağlar. Konuşma netliğini korumak için <em>Seviye</em> düşük tutulmalıdır.</p>
+  <div class="table-wrap"><table class="params"><thead><tr><th>Ayar</th><th>Aralık</th><th>Açıklama</th></tr></thead><tbody>
+    <tr><td>Oda</td><td>%0 – %100</td><td>Yankının uzunluğu.</td></tr>
+    <tr><td>Sönüm</td><td>%0 – %100</td><td>Yüksek frekansların ne kadar hızlı söneceği. Yüksek değer daha yumuşak bir ortam verir.</td></tr>
+    <tr><td>Seviye</td><td>%0 – %60</td><td>Efektin toplam sese katkısı.</td></tr>
+  </tbody></table></div>
+  <p>Zincirdeki sıra: kompresör → çok bantlı kompresör → sıcaklık → Master Out → oda efekti → limiter. Limiter son modül olduğu için Pro modüller de çıkış tavanını aşamaz.</p>
+</section>
+
+<section id="pro-profil">
+  <h2>Uygulama bazlı otomatik profil</h2>
+  <p>Farklı uygulamalar farklı ayarlar ister: oyunda güçlü bir kompresör, toplantıda daha doğal bir ton gibi. Otomatik profil, öndeki uygulamayı izler ve kurala bağlı profili kendiliğinden yükler.</p>
+  <ol class="steps">
+    <li><strong>Kural ekleyin.</strong> <em>Otomatik Profil</em> sekmesinde uygulamanın dosya adını (örneğin <code>discord.exe</code>) yazın ve bir profil seçin. <em>Öndekini yakala</em> düğmesine basıp 5 saniye içinde hedef uygulamaya geçerseniz ad otomatik doldurulur.</li>
+    <li><strong>Özelliği açın.</strong> Sekmenin sağ üstündeki anahtarı etkinleştirin.</li>
+    <li><strong>Kullanın.</strong> Kuralı olan bir uygulama öne geldiğinde profil değişir. Kuralı olmayan uygulamalarda ve Boveya Audio penceresi öndeyken mevcut profil korunur.</li>
+  </ol>
+  <p>Kontrol yaklaşık 1,5 saniyede bir yapılır. Kurallar bu bilgisayarda saklanır.</p>
 </section>
 
 <!-- ============ REFERANS ============ -->

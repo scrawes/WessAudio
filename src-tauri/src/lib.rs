@@ -1,6 +1,8 @@
 mod denoise;
 mod audio_io;
 mod dsp;
+mod pro_dsp;
+mod foreground;
 
 use audio_io::{
     enumerate_devices, start_duplex_engine, ActiveStreams, DeviceListResponse,
@@ -66,12 +68,20 @@ fn place_overlay(w: &tauri::WebviewWindow, style: &str, corner: &str, cpu: bool)
     }
 }
 
+const APP_NAME: &str = if cfg!(feature = "pro") { "Boveya Audio Pro" } else { "Boveya Audio" };
+
 fn config_file_path() -> PathBuf {
     let mut dir = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    dir.push("BoveyaAudio");
+    dir.push(if cfg!(feature = "pro") { "BoveyaAudioPro" } else { "BoveyaAudio" });
     let _ = fs::create_dir_all(&dir);
     dir.push("boveya_profiles.json");
     dir
+}
+
+/// Ön plandaki uygulamanın dosya adı (Windows dışında her zaman boş)
+#[tauri::command]
+fn get_foreground_app() -> Option<String> {
+    foreground::foreground_exe()
 }
 
 #[tauri::command]
@@ -326,11 +336,11 @@ pub fn run() {
     builder
         .manage(state)
         .setup(|app| {
-            let show_i = MenuItem::with_id(app, "show", "Boveya Audio'yu Göster", true, None::<&str>)?;
+            let show_i = MenuItem::with_id(app, "show", &format!("{}'yu Göster", APP_NAME), true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Çıkış (Motoru Durdur)", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
             let mut tray = TrayIconBuilder::with_id("main-tray")
-                .tooltip("Boveya Audio arka planda çalışıyor")
+                .tooltip(format!("{} arka planda çalışıyor", APP_NAME))
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -370,7 +380,7 @@ pub fn run() {
                 "overlay",
                 WebviewUrl::App("index.html?overlay=1".into()),
             )
-            .title("Boveya Audio Overlay")
+            .title(format!("{} Overlay", APP_NAME))
             .inner_size(ow, oh)
             .decorations(false)
             .transparent(true)
@@ -407,6 +417,7 @@ pub fn run() {
             install_virtual_mic,
             save_profiles,
             load_profiles,
+            get_foreground_app,
         ])
         .run(tauri::generate_context!())
         .expect("Boveya Audio başlatılırken hata oluştu");

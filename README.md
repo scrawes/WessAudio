@@ -76,6 +76,16 @@ cd src-tauri && cargo test
 
 Windows'ta kaynak koddan hızlı derleme için `KURULUM.bat` dosyası kullanılabilir. Betik gerekli araçları denetler, uygulamayı derler ve masaüstüne kısayol oluşturur. Hata durumunda ayrıntılar `kurulum-log.txt` dosyasına yazılır.
 
+### Pro sürümü
+
+Boveya Audio Pro aynı kaynak koddan, `pro` özelliği ile ayrı bir uygulama olarak derlenir. Çok bantlı kompresör, sıcaklık, oda efekti ve uygulama bazlı otomatik profil içerir.
+
+```bash
+npm run tauri:pro   # src-tauri/target/release/bundle/nsis altında "Boveya Audio Pro" kurulum dosyası
+```
+
+Pro derlemesi için kaynak: `src-tauri/tauri.pro.conf.json`, `src-tauri/icons-pro/`, `.env.pro`, `src-tauri/src/pro_dsp.rs`, `src-tauri/src/foreground.rs`.
+
 ### Proje yapısı
 
 | Dizin | İçerik |
@@ -93,6 +103,6 @@ Windows'ta kaynak koddan hızlı derleme için `KURULUM.bat` dosyası kullanıla
 Sürüm etiketi gönderildiğinde GitHub Actions kurulum dosyasını derler ve Releases sayfasına yükler.
 
 ```
-git tag v0.8.3
-git push origin v0.8.3
+git tag v0.9.0
+git push origin v0.9.0
 ```

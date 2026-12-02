@@ -7,6 +7,33 @@ export interface EqBand {
   type: "lowshelf" | "peaking" | "highshelf";
 }
 
+export interface BandComp {
+  thresholdDb: number;
+  ratio: number;
+  gainDb: number;
+}
+
+export interface ProConfig {
+  multiband: {
+    enabled: boolean;
+    lowHz: number;
+    highHz: number;
+    attackMs: number;
+    releaseMs: number;
+    low: BandComp;
+    mid: BandComp;
+    high: BandComp;
+  };
+  warmth: { enabled: boolean; drive: number; mix: number };
+  reverb: { enabled: boolean; room: number; damping: number; mix: number };
+}
+
+export interface AutoRule {
+  id: string;
+  exe: string;
+  presetId: string;
+}
+
 export interface DspConfig {
   masterBypass: boolean;
   mute: boolean;
@@ -48,6 +75,7 @@ export interface DspConfig {
     enabled: boolean;
     ceilingDb: number;
   };
+  pro: ProConfig;
 }
 
 export interface DspPreset {
